@@ -6,7 +6,7 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <application
-        android:label="AutoClair"
+        android:label="RoadMap Auto"
         android:name="${applicationName}"
         android:icon="@drawable/autoclair_launcher">
         <activity

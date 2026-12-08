@@ -174,23 +174,23 @@ class _HistoryPageState extends State<HistoryPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mes documents'),
+        title: const Text('Analyser'),
         actions: [
           TextButton.icon(
             onPressed: _operationInProgress
                 ? null
                 : () => context.push('/documents/new'),
             icon: const Icon(Icons.add_rounded),
-            label: const Text('Ajouter'),
+            label: const Text('Analyser'),
           ),
-          const SizedBox(width: 8),
+          const AccountShortcut(),
         ],
       ),
       body: RefreshIndicator(
         onRefresh: _loadDocuments,
         child: _buildBody(context),
       ),
-      bottomNavigationBar: const AppBottomNav(currentIndex: 3),
+      bottomNavigationBar: const AppBottomNav(currentIndex: 2),
     );
   }
 
@@ -204,7 +204,7 @@ class _HistoryPageState extends State<HistoryPage> {
             key: ValueKey('history-loading-state'),
             icon: Icons.description_outlined,
             title: 'Chargement de vos documents',
-            message: 'AutoClair retrouve vos fichiers et analyses.',
+            message: 'Chargement en cours…',
             loading: true,
           ),
         ],
@@ -238,9 +238,9 @@ class _HistoryPageState extends State<HistoryPage> {
           AppStatePanel(
             key: const ValueKey('history-empty-state'),
             icon: Icons.manage_search_outlined,
-            title: 'Votre espace documents est prêt',
+            title: 'Votre premier document',
             message:
-                'Ajoutez un devis, une facture, un contrôle technique ou un autre document : AutoClair vous aidera à comprendre l’essentiel.',
+                'Facture, devis, contrôle technique…',
             primaryActionLabel: 'Analyser mon premier document',
             onPrimaryAction: () => context.push('/documents/new'),
           ),
@@ -440,7 +440,7 @@ class _DocumentCard extends StatelessWidget {
             const LinearProgressIndicator(),
             const SizedBox(height: 10),
             const Text(
-              'AutoClair lit le document et prépare une synthèse. '
+              'RoadMap Auto lit le document et prépare une synthèse. '
               'Cette opération peut prendre environ une minute.',
               textAlign: TextAlign.center,
             ),
