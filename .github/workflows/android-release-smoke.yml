@@ -1,4 +1,4 @@
-name: AutoClair V1 - Android release smoke (CI signing only)
+name: AutoClair V1 - Android RC (CI signing only)
 on:
   pull_request:
     paths:
@@ -6,6 +6,7 @@ on:
       - 'lib/**'
       - 'pubspec.yaml'
       - 'pubspec.lock'
+      - 'scripts/**'
       - '.github/workflows/android-release-smoke.yml'
   workflow_dispatch:
 concurrency:
@@ -19,31 +20,40 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           flutter-version: '3.47.7'
           cache: true
-      - name: Verify pinned Flutter SDK
+      - name: Verify pinned Flutter SDK and JDK
         run: |
+          flutter config --jdk-dir "$JAVA_HOME"
           flutter --version --machine | python3 -c 'import json,sys; v=json.load(sys.stdin); assert v["frameworkVersion"]=="3.47.7",v["frameworkVersion"]; print(v["frameworkVersion"],v["frameworkRevision"],v["dartSdkVersion"])'
-      - name: Install dependencies and inspect SDK pin changes
+          java -version
+      - name: Install locked dependencies
         run: |
-          flutter pub get
-          git diff -- pubspec.lock
           flutter pub get --enforce-lockfile
+          git diff --exit-code -- pubspec.lock
+      - name: Verify binary checker with synthetic fixtures
+        run: python3 scripts/test_android_rc_verify.py
       - name: Generate disposable signing key for CI only
         shell: bash
         run: |
           set -euo pipefail
-          # This signer is NOT the app's Google Play upload key.
-          # Destroy at end of job. Never publish bundles signed by this key.
-          chmod 700 "$RUNNER_TEMP"
+          # Never publish this bundle; CI signing is not Play upload signing.
+          test ! -e android/key.properties
+          umask 077
           CI_PASSWORD="$(openssl rand -hex 24)"
           echo "::add-mask::$CI_PASSWORD"
           keytool -genkeypair -noprompt -keystore "$RUNNER_TEMP/autoclair-ci-only.p12" \
             -storetype PKCS12 -storepass "$CI_PASSWORD" -keypass "$CI_PASSWORD" \
-            -alias autoclair-ci-only -keyalg RSA -keysize 3072 -validity 1 \
+            -alias autoclair-ci-only -keyalg RSA -keysize 3072 -validity 365 \
             -dname "CN=AutoClair CI Smoke, O=Disposable, C=FR"
           {
             printf 'storeFile=%s\n' "$RUNNER_TEMP/autoclair-ci-only.p12"
@@ -51,19 +61,83 @@ jobs:
             printf 'keyAlias=autoclair-ci-only\n'
             printf 'keyPassword=%s\n' "$CI_PASSWORD"
           } > android/key.properties
-          chmod 600 android/key.properties
-      - name: Build signed Android App Bundle (throwaway signing)
+      - name: Build signed Android App Bundle (CI signing only)
         run: flutter build appbundle --release --no-pub
-      - name: Validate bundle signature and contents
+      - name: Build signed release APK (CI signing only)
+        run: flutter build apk --release --no-pub
+      - name: Ensure Android verification tools
         run: |
-          set -euo pipefail
-          aab="build/app/outputs/bundle/release/app-release.aab"
-          test -s "$aab"
-          jarsigner -verify "$aab"
-          unzip -t "$aab" > /dev/null
-          echo "PASS: Android release AAB compiles, contains valid ZIP entries and has an authenticated CI-only signature."
+          test -x "$ANDROID_HOME/build-tools/36.0.0/apksigner" || sdkmanager "build-tools;36.0.0"
+      - name: Verify AAB and APK signatures, manifest, ABI and 16 KB alignment
+        run: |
+          bash scripts/verify_android_rc.sh \
+            build/app/outputs/bundle/release/app-release.aab \
+            build/app/outputs/flutter-apk/app-release.apk rc-test/evidence
+          git diff --exit-code -- pubspec.lock
+      - name: Prepare explicitly non-publishable test binaries
+        run: |
+          cp build/app/outputs/bundle/release/app-release.aab rc-test/AutoClair-CI-ONLY.aab
+          cp build/app/outputs/flutter-apk/app-release.apk rc-test/AutoClair-CI-ONLY.apk
+          printf '%s\n' 'Internal QA only. Disposable signature. NOT for Google Play. No key is included. This build uses the existing development backend.' > rc-test/README.txt
+          (cd rc-test && sha256sum AutoClair-CI-ONLY.aab AutoClair-CI-ONLY.apk > SHA256SUMS)
       - name: Destroy disposable signing material
         if: always()
         run: |
           rm -f android/key.properties
           rm -f "$RUNNER_TEMP/autoclair-ci-only.p12"
+      - name: Upload verified CI test binaries and evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoClair-1.0.0-RC-CI-ONLY-NOT-FOR-PLAY
+          path: rc-test/
+          if-no-files-found: error
+          retention-days: 30
+  emulator-launch:
+    needs: signed-test-aab
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 36
+            target: google_apis
+            page: 4096
+            label: android16-4k
+          - api: 35
+            target: google_apis_ps16k
+            page: 16384
+            label: android15-16k
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: AutoClair-1.0.0-RC-CI-ONLY-NOT-FOR-PLAY
+          path: rc-test
+      - name: Check APK SHA256 before installation
+        run: cd rc-test && sha256sum --check SHA256SUMS
+      - name: Enable KVM group access for hosted runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Install and launch exact RC APK on emulator
+        uses: reactivecircus/android-emulator-runner@v2.37.0
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash scripts/android_rc_emulator_smoke.sh ${{ matrix.page }} rc-test/AutoClair-CI-ONLY.apk emulator-evidence
+      - name: Upload emulator evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoClair-RC-${{ matrix.label }}-startup
+          path: emulator-evidence/
+          if-no-files-found: warn
+          retention-days: 30
