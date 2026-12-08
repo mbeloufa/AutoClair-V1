@@ -23,7 +23,8 @@ jobs:
         run: |
           cd rc-test
           sha256sum --check SHA256SUMS
-          test "$(cat evidence/source-commit.txt)" = c9eab102cbd7eca1bafdbe2d8494323d23b47f16
+          test "$(cat evidence/source-commit.txt)" = b4777ce917c52973a387b1124264ebcd0c9d16b5
+          printf "%s  %s\n" 2cd0272a539c9cac96a9bedb397646cedadb7458c49fc2d22dfba321c898bc40 AutoClair-CI-ONLY.apk | sha256sum --check
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
