@@ -30,6 +30,7 @@ class _HomePageState extends State<HomePage> {
   List<DocumentHistoryItem> _documents = const [];
   VehicleCareBundle? _primaryCare;
   bool _loading = true;
+  int _loadGeneration = 0;
   String? _dashboardError;
 
   Vehicle? get _primaryVehicle {
@@ -46,6 +47,8 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _loadDashboard() async {
+    if (!mounted) return;
+    final generation = ++_loadGeneration;
     if (mounted) {
       setState(() {
         _loading = true;
@@ -87,7 +90,7 @@ class _HomePageState extends State<HomePage> {
       }
     }
 
-    if (!mounted) return;
+    if (!mounted || generation != _loadGeneration) return;
 
     setState(() {
       _vehicles = vehicles;
@@ -309,8 +312,8 @@ class _HomePageState extends State<HomePage> {
             else if (vehicle != null)
               _PrimaryVehicleCard(
                 vehicle: vehicle,
-                health: _dashboardError == null ? _primaryCare?.dashboard.health : null,
-                nextAction: _nextVehicleAction(vehicle),
+                health: !_loading && _dashboardError == null ? _primaryCare?.dashboard.health : null,
+                nextAction: !_loading && _dashboardError == null ? _nextVehicleAction(vehicle) : null,
                 onTap: () => _openVehicleCare(),
               )
             else if (_dashboardError == null)
@@ -336,7 +339,6 @@ class _HomePageState extends State<HomePage> {
             ),
             const SizedBox(height: 12),
             RoadmapHomeLinks(
-              onGarage: () => context.go('/vehicles'),
               onNearby: () => context.go('/nearby'),
               onOffers: () => context.go('/bons-plans'),
               onPurchase: () => context.push<void>('/used-purchase'),
@@ -601,7 +603,7 @@ class _PrimaryVehicleCard extends StatelessWidget {
               const SizedBox(height: 16),
               Row(
                 children: [
-                  Container(
+                  Flexible(child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 7,
@@ -619,17 +621,17 @@ class _PrimaryVehicleCard extends StatelessWidget {
                           size: 17,
                         ),
                         const SizedBox(width: 6),
-                        Text(
+                        Flexible(child: Text(
                           health?.statusLabel ?? 'Suivi à compléter',
                           style: TextStyle(
                             color: healthStyle.foreground,
                             fontWeight: FontWeight.w700,
                             fontSize: 12,
                           ),
-                        ),
+                        )),
                       ],
                     ),
-                  ),
+                  )),
                 ],
               ),
               if (nextAction != null) ...[
@@ -870,41 +872,52 @@ class _LegalSupportHomeCard extends StatelessWidget {
 
 class RoadmapHomeLinks extends StatelessWidget {
   const RoadmapHomeLinks({
-    required this.onGarage, required this.onNearby, required this.onOffers,
+    required this.onNearby, required this.onOffers,
     required this.onPurchase, required this.onSale, super.key,
   });
-  final VoidCallback onGarage, onNearby, onOffers, onPurchase, onSale;
+  final VoidCallback onNearby, onOffers, onPurchase, onSale;
 
   @override
   Widget build(BuildContext context) {
     final actions = <(IconData, String, VoidCallback)>[
-      (Icons.directions_car_outlined, 'Mon garage', onGarage),
       (Icons.near_me_outlined, 'Autour de moi', onNearby),
       (Icons.local_offer_outlined, 'Bons plans', onOffers),
       (Icons.search_outlined, 'Acheter une voiture', onPurchase),
       (Icons.sell_outlined, 'Vendre ma voiture', onSale),
     ];
-    return Material(
-      color: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(18),
-        side: const BorderSide(color: AppColors.border),
-      ),
-      child: Column(
+    return LayoutBuilder(builder: (context, constraints) {
+      final singleColumn = constraints.maxWidth < 270 ||
+          MediaQuery.textScalerOf(context).scale(14) > 20;
+      final width = singleColumn ? constraints.maxWidth : (constraints.maxWidth - 10) / 2;
+      return Wrap(
+        spacing: 10,
+        runSpacing: 10,
         children: [
-          for (var i = 0; i < actions.length; i++) ...[
-            ListTile(
-              key: ValueKey('roadmap-home-link-$i'),
-              leading: Icon(actions[i].$1, color: AppColors.primary),
-              title: Text(actions[i].$2),
-              trailing: const Icon(Icons.chevron_right, size: 20),
-              onTap: actions[i].$3,
+          for (var i = 0; i < actions.length; i++)
+            SizedBox(
+              width: width,
+              child: Card(
+                child: InkWell(
+                  key: ValueKey('roadmap-home-link-$i'),
+                  borderRadius: BorderRadius.circular(22),
+                  onTap: actions[i].$3,
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(actions[i].$1, color: AppColors.primary),
+                        const SizedBox(height: 8),
+                        Text(actions[i].$2, style: Theme.of(context).textTheme.titleMedium),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
-            if (i < actions.length - 1) const Divider(indent: 56),
-          ],
         ],
-      ),
-    );
+      );
+    });
   }
 }
 

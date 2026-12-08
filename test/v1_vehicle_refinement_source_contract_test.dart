@@ -39,8 +39,9 @@ void main() {
     final home = _read('lib/features/home/home_page.dart');
     final onboarding = _read('lib/features/onboarding/onboarding_page.dart');
     final router = _read('lib/core/router/app_router.dart');
-    expect(home, contains('Votre copilote AutoClair'));
-    expect(home, contains('Vos raccourcis'));
+    expect(home, contains("ValueKey('roadmap-home-analyze')"));
+    expect(home, contains('RoadmapHomeLinks('));
+    expect(home, isNot(contains('Votre copilote AutoClair')));
     expect(home, isNot(contains("title: 'Mes économies'")));
     expect(home, isNot(contains("title: 'Tous les outils'")));
     expect(home, isNot(contains('Moments clés')));
