@@ -1,3 +1,4 @@
+import { requireCommercialBudget } from "../_shared/commercial_budget.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { PDFDocument } from "npm:pdf-lib@1.17.1";
 
@@ -987,6 +988,9 @@ Deno.serve(async (req: Request) => {
         );
       }
 
+      if (!file.object_path.startsWith(`${user.id}/${documentId}/`)) {
+        throw new AppError(403, "DOCUMENT_FILE_ACCESS_DENIED", "Fichier non autorisé.");
+      }
       const { data: blob, error: downloadError } =
         await adminClient.storage
           .from(BUCKET_ID)
@@ -1082,7 +1086,7 @@ Deno.serve(async (req: Request) => {
           "Vos crédits ne peuvent pas être vérifiés pour le moment.",creditError);
       }
       if (!reservation || reservation.ok !== true ||
-          reservation.status !== "reserved") {
+          reservation.status !== "reserved" || reservation.acquired !== true) {
         throw new AppError(402,"DOCUMENT_CREDIT_REQUIRED",
           "Votre analyse offerte a déjà été utilisée. Consultez les packs.");
       }
@@ -1090,6 +1094,12 @@ Deno.serve(async (req: Request) => {
       commercialDocumentId = documentId;
     }
 
+    try {
+      await requireCommercialBudget(adminClient, user.id, "document");
+    } catch (error) {
+      const code = error instanceof Error ? error.message : "COMMERCIAL_BUDGET_UNAVAILABLE";
+      throw new AppError(code === "COMMERCIAL_DAILY_LIMIT" ? 429 : 503, code, "Analyse temporairement indisponible.");
+    }
     const openAiRequest = {
       model: openAiModel,
       store: false,
@@ -1295,19 +1305,19 @@ Deno.serve(async (req: Request) => {
       JSON.stringify({
         error_code: appError.code,
         message: appError.message,
-        internal_details: appError.internalDetails,
       }),
     );
 
     if (commercialReserved && commercialDocumentId &&
         authenticatedUserId && adminClient) {
-      const {error:releaseError}=await adminClient.rpc(
-        "commercial_finish_credit",{
-          p_user_id:authenticatedUserId,p_kind:"document",
-          p_request_key:commercialDocumentId,p_success:false,
-        },
-      );
-      if (releaseError) console.error("Commercial credit release pending");
+      const {data: durable,error: stateError}=await adminClient.from("documents").select("analysis_status").eq("id",commercialDocumentId).eq("user_id",authenticatedUserId).maybeSingle();
+      if (!stateError && durable) {
+        const {error:releaseError}=await adminClient.rpc("commercial_finish_credit",{
+          p_user_id:authenticatedUserId,p_kind:"document",p_request_key:commercialDocumentId,p_success:durable.analysis_status==="completed",
+        });
+        if (releaseError) console.error("Commercial credit release pending");
+        if (durable.analysis_status==="completed") claimedDocumentId=null;
+      }
     }
 
     if (
