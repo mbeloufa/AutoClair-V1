@@ -1310,13 +1310,13 @@ Deno.serve(async (req: Request) => {
 
     if (commercialReserved && commercialDocumentId &&
         authenticatedUserId && adminClient) {
-      const {data: durable,error: stateError}=await adminClient.from("documents").select("analysis_status").eq("id",commercialDocumentId).eq("user_id",authenticatedUserId).maybeSingle();
+      const {data: durable,error: stateError}=await adminClient.from("documents").select("status").eq("id",commercialDocumentId).eq("user_id",authenticatedUserId).maybeSingle();
       if (!stateError && durable) {
         const {error:releaseError}=await adminClient.rpc("commercial_finish_credit",{
-          p_user_id:authenticatedUserId,p_kind:"document",p_request_key:commercialDocumentId,p_success:durable.analysis_status==="completed",
+          p_user_id:authenticatedUserId,p_kind:"document",p_request_key:commercialDocumentId,p_success:durable.status==="completed",
         });
         if (releaseError) console.error("Commercial credit release pending");
-        if (durable.analysis_status==="completed") claimedDocumentId=null;
+        if (durable.status==="completed") claimedDocumentId=null;
       }
     }
 
