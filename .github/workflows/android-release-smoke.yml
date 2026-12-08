@@ -15,16 +15,23 @@ permissions:
   contents: read
 jobs:
   signed-test-aab:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.47.7'
           cache: true
-      - name: Install dependencies
-        run: flutter pub get
+      - name: Verify pinned Flutter SDK
+        run: |
+          flutter --version --machine | python3 -c 'import json,sys; v=json.load(sys.stdin); assert v["frameworkVersion"]=="3.47.7",v["frameworkVersion"]; print(v["frameworkVersion"],v["frameworkRevision"],v["dartSdkVersion"])'
+      - name: Install dependencies and inspect SDK pin changes
+        run: |
+          flutter pub get
+          git diff -- pubspec.lock
+          flutter pub get --enforce-lockfile
       - name: Generate disposable signing key for CI only
         shell: bash
         run: |
