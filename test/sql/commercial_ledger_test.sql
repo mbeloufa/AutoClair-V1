@@ -16,9 +16,10 @@ begin
  end if;
 end $security$;
 -- Test environment, not production. Exercise the actual same SQL functions.
+update public.commercial_settings set billing_ingest_enabled=true,vehicle360_credits_enabled=true where singleton;
 update public.commercial_products
 set active=true,quantity=3,price_ttc_cents=490,
-    store_product_id='autoclair.qa.document3'
+    store_product_id='autoclair.qa.document3',revenuecat_product_id='prodqa_document3'
 where code='analysis_small';
 
 do $test$
@@ -40,9 +41,9 @@ begin
   if n<>1 then raise exception 'duplicate credit lot %',n;end if;
 
   got:=public.commercial_reserve_credit(u1,'document','request-document-one');
-  if got->>'status'<>'reserved' then raise exception 'reservation failed %',got;end if;
+  if got->>'status'<>'reserved' or got->>'acquired'<>'true' then raise exception 'reservation failed %',got;end if;
   got:=public.commercial_reserve_credit(u1,'document','request-document-one');
-  if got->>'status'<>'reserved' then raise exception 'idempotency failed %',got;end if;
+  if got->>'status'<>'reserved' or got->>'acquired'<>'false' then raise exception 'idempotency failed %',got;end if;
   select units_reserved into n from public.commercial_credit_lots
     where user_id=u1 and source='purchase';
   if n<>1 then raise exception 'double reservation %',n;end if;
@@ -115,7 +116,7 @@ select 'PASS: idempotency, credit lifecycle, trials, refund tombstones, RLS' as 
 
 -- Annual cycle, duplicate webhook and unique complimentary Bilan 360.
 update public.commercial_products
- set active=true,store_product_id='autoclair.qa.annual'
+ set active=true,store_product_id='autoclair.qa.annual',revenuecat_product_id='prodqa_annual'
  where code='premium_annual';
 update public.commercial_subscription_allocations
  set enabled=true, units=2
@@ -128,12 +129,12 @@ declare
  n integer;
 begin
  got:=public.commercial_grant_subscription_cycle(u1,
-   'autoclair.qa.annual','cycle-2026-2027',now()+interval '1 year');
+   'autoclair.qa.annual','play_store:cycle-2026-2027',now()+interval '1 year');
  if (got->>'configured_allocations')::int<>2 then
    raise exception 'annual allocations misconfigured: %', got;
  end if;
  perform public.commercial_grant_subscription_cycle(u1,
-   'autoclair.qa.annual','cycle-2026-2027',now()+interval '13 months');
+   'autoclair.qa.annual','play_store:cycle-2026-2027',now()+interval '13 months');
  select count(*) into n from public.commercial_credit_lots
    where user_id=u1 and source='subscription';
  if n<>2 then raise exception 'annual allocated twice %',n;end if;
