@@ -45,6 +45,8 @@ jobs:
             adb shell dumpsys activity exit-info "$pkg" > "$out/exit-info.txt" 2>&1
             adb shell dumpsys activity activities > "$out/activities.txt" 2>&1
             adb shell ps -A > "$out/processes.txt" 2>&1
+            adb shell cat /proc/meminfo > "$out/meminfo-after.txt" 2>&1
+            adb shell dumpsys meminfo "$pkg" > "$out/application-memory.txt" 2>&1
             adb exec-out screencap -p > "$out/screenshot.png"
             echo "=== Application crash buffer ==="
             cat "$out/crash.txt"
@@ -56,19 +58,22 @@ jobs:
           trap collect EXIT
           test "$(adb shell getconf PAGE_SIZE | tr -d '\r\n')" = 16384
           adb shell getconf PAGE_SIZE > "$out/page-size.txt"
+          adb shell cat /proc/meminfo > "$out/meminfo-before.txt"
+          adb shell dumpsys meminfo > "$out/memory-before.txt"
           adb logcat -c
           adb install rc-test/AutoClair-CI-ONLY.apk | tee "$out/install.txt"
           adb shell am start -W -n "$pkg/.MainActivity" | tee "$out/start.txt"
           grep -Eq '^Status: ok' "$out/start.txt"
-          for i in $(seq 1 10); do
+          for i in $(seq 1 30); do
             pid="$(adb shell pidof "$pkg" 2>/dev/null | tr -d '\r\n' || true)"
             printf '%s pid=%s\n' "$i" "$pid" | tee -a "$out/process-timeline.txt"
             sleep 2
           done
           test -n "$(adb shell pidof "$pkg" 2>/dev/null || true)"
+          test "$(grep -cE 'pid=[0-9]+' "$out/process-timeline.txt")" -eq 30
           adb shell dumpsys activity activities | grep -E 'topResumedActivity|mResumedActivity|ResumedActivity' | grep -F "$pkg"
           if adb logcat -d -b crash | grep -Fq "$pkg"; then exit 1; fi
-          echo "PASS: exact RC binary remains alive after 20 seconds on 16 KB Android."
+          echo "PASS: exact RC binary remains alive after 60 seconds on 16 KB Android."
           BASH
       - name: Repeat clean launch on experimental 16 KB emulator
         uses: reactivecircus/android-emulator-runner@v2.37.0
@@ -78,6 +83,7 @@ jobs:
           arch: x86_64
           profile: pixel_7
           disable-animations: true
+          ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash diagnostic.sh
       - name: Preserve crash and process evidence even on failure
