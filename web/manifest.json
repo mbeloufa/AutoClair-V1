@@ -1,11 +1,11 @@
 {
-    "name": "autoclair_app",
-    "short_name": "autoclair_app",
+    "name": "RoadMap Auto",
+    "short_name": "RoadMap Auto",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#183653",
+    "theme_color": "#183653",
+    "description": "Votre voiture, simplement.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

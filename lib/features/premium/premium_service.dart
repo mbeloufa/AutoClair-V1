@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
@@ -78,11 +78,12 @@ class PremiumService {
 
   final SupabaseClient _client;
 
-  bool get _mobile => Platform.isIOS || Platform.isAndroid;
+  bool get _mobile => !kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android);
 
   String get _publicKey {
-    if (Platform.isIOS) return _iosPublicKey.trim();
-    if (Platform.isAndroid) return _androidPublicKey.trim();
+    if (!_mobile) return '';
+    if (defaultTargetPlatform == TargetPlatform.iOS) return _iosPublicKey.trim();
+    if (defaultTargetPlatform == TargetPlatform.android) return _androidPublicKey.trim();
     return '';
   }
 
