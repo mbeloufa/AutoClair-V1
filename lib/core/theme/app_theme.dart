@@ -2,23 +2,23 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 abstract final class AppColors {
-  static const primary = Color(0xFF25677A);
-  static const primaryDark = Color(0xFF153F4B);
-  static const accent = Color(0xFF0B9AA0);
-  static const background = Color(0xFFF4F7F8);
+  static const primary = Color(0xFF465D64);
+  static const primaryDark = Color(0xFF2C3E42);
+  static const accent = Color(0xFF60796A);
+  static const background = Color(0xFFF7F6F2);
   static const surface = Colors.white;
-  static const text = Color(0xFF172B33);
-  static const textMuted = Color(0xFF60737B);
-  static const border = Color(0xFFDCE6E9);
-  static const softPrimary = Color(0xFFE7F2F5);
-  static const error = Color(0xFFB83A35);
+  static const text = Color(0xFF263332);
+  static const textMuted = Color(0xFF5F6C68);
+  static const border = Color(0xFFDFE3DC);
+  static const softPrimary = Color(0xFFE8EDE7);
+  static const error = Color(0xFFA23432);
   static const errorSoft = Color(0xFFFFEFEE);
-  static const success = Color(0xFF247A52);
-  static const successSoft = Color(0xFFEAF7F0);
-  static const warning = Color(0xFFA86208);
-  static const warningSoft = Color(0xFFFFF4DD);
-  static const info = Color(0xFF246B9C);
-  static const infoSoft = Color(0xFFEAF4FB);
+  static const success = Color(0xFF396A50);
+  static const successSoft = Color(0xFFE9F0E7);
+  static const warning = Color(0xFF8B5C22);
+  static const warningSoft = Color(0xFFF7EEDC);
+  static const info = Color(0xFF4C6670);
+  static const infoSoft = Color(0xFFE9EEED);
 }
 
 abstract final class AppTheme {
@@ -27,6 +27,7 @@ abstract final class AppTheme {
       seedColor: AppColors.primary,
       brightness: Brightness.light,
       primary: AppColors.primary,
+      secondary: AppColors.accent,
       surface: AppColors.surface,
       error: AppColors.error,
     );

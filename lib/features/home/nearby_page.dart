@@ -10,7 +10,7 @@ class NearbyPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Autour de moi')),
+      appBar: AppBar(title: const Text('Autour de moi'), actions: const [AccountShortcut()]),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
         children: [
@@ -68,7 +68,7 @@ class NearbyPage extends StatelessWidget {
           const _LocationPrivacyNote(),
         ],
       ),
-      bottomNavigationBar: const AppBottomNav(currentIndex: 2),
+      bottomNavigationBar: const AppBottomNav(currentIndex: 3),
     );
   }
 }

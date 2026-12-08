@@ -14,7 +14,7 @@ void main() {
     final vehiclePage = File(
       'lib/features/commercial_offers/commercial_offers_page.dart',
     ).readAsStringSync();
-    final home = File('lib/features/home/home_page.dart').readAsStringSync();
+    final hub = File('lib/features/home/offers_hub_page.dart').readAsStringSync();
 
     expect(router, contains("path: '/offers'"));
     expect(router, contains('const PurchaseOfferSearchPage()'));
@@ -31,7 +31,9 @@ void main() {
     expect(purchaseService, contains('on CommercialOffersException'));
     expect(vehiclePage, contains("title: const Text('Offres après-vente')"));
     expect(vehiclePage, contains('Après-vente ·'));
-    expect(home, contains("label: \"Offres d'achat\""));
+    expect(hub, contains("'/bons-plans/vehicule'"));
+    expect(hub, contains("'/offers'"));
+    expect(router, contains("path: '/bons-plans/vehicule'"));
   });
 
   test('collector classifies purchase offers before publication', () {

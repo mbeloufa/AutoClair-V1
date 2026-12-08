@@ -170,27 +170,44 @@ class _HistoryPageState extends State<HistoryPage> {
     }
   }
 
+  Future<void> _openNewDocument() async {
+    await context.push<void>('/documents/new');
+    if (mounted) await _loadDocuments();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mes documents'),
-        actions: [
-          TextButton.icon(
-            onPressed: _operationInProgress
-                ? null
-                : () => context.push('/documents/new'),
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('Ajouter'),
+        title: const Text('Analyser'),
+        actions: const [AccountShortcut()],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FilledButton.icon(
+                  key: const ValueKey('roadmap-analyze-document'),
+                  onPressed: _operationInProgress ? null : _openNewDocument,
+                  icon: const Icon(Icons.document_scanner_outlined),
+                  label: const Text('Analyser un document'),
+                ),
+                TextButton(
+                  onPressed: () => context.push<void>('/premium'),
+                  child: const Text('Mes crédits et abonnement'),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(width: 8),
+          Expanded(
+            child: RefreshIndicator(onRefresh: _loadDocuments, child: _buildBody(context)),
+          ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: _loadDocuments,
-        child: _buildBody(context),
-      ),
-      bottomNavigationBar: const AppBottomNav(currentIndex: 3),
+      bottomNavigationBar: const AppBottomNav(currentIndex: 2),
     );
   }
 
@@ -198,13 +215,13 @@ class _HistoryPageState extends State<HistoryPage> {
     if (_loading && _documents.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(20, 72, 20, 32),
+        padding: EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
           AppStatePanel(
             key: ValueKey('history-loading-state'),
             icon: Icons.description_outlined,
             title: 'Chargement de vos documents',
-            message: 'AutoClair retrouve vos fichiers et analyses.',
+            message: 'Chargement en cours…',
             loading: true,
           ),
         ],
@@ -214,7 +231,7 @@ class _HistoryPageState extends State<HistoryPage> {
     if (_errorMessage != null && _documents.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 72, 20, 32),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
           AppStatePanel(
             key: const ValueKey('history-error-state'),
@@ -233,16 +250,14 @@ class _HistoryPageState extends State<HistoryPage> {
     if (_documents.isEmpty) {
       return ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 56, 20, 32),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
           AppStatePanel(
             key: const ValueKey('history-empty-state'),
             icon: Icons.manage_search_outlined,
-            title: 'Votre espace documents est prêt',
+            title: 'Votre premier document',
             message:
-                'Ajoutez un devis, une facture, un contrôle technique ou un autre document : AutoClair vous aidera à comprendre l’essentiel.',
-            primaryActionLabel: 'Analyser mon premier document',
-            onPrimaryAction: () => context.push('/documents/new'),
+                'Facture, devis, contrôle technique…',
           ),
         ],
       );
@@ -440,7 +455,7 @@ class _DocumentCard extends StatelessWidget {
             const LinearProgressIndicator(),
             const SizedBox(height: 10),
             const Text(
-              'AutoClair lit le document et prépare une synthèse. '
+              'RoadMap Auto lit le document et prépare une synthèse. '
               'Cette opération peut prendre environ une minute.',
               textAlign: TextAlign.center,
             ),

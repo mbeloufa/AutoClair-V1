@@ -130,13 +130,14 @@ class _VehiclesPageState extends State<VehiclesPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Mes véhicules'),
+        title: const Text('Mon garage'),
         actions: [
           IconButton(
             onPressed: _openCreate,
             icon: const Icon(Icons.add),
             tooltip: 'Ajouter un véhicule',
           ),
+          const AccountShortcut(),
         ],
       ),
       body: _buildBody(),
@@ -160,7 +161,7 @@ class _VehiclesPageState extends State<VehiclesPage> {
             key: ValueKey('vehicles-loading-state'),
             icon: Icons.directions_car_outlined,
             title: 'Chargement de vos véhicules',
-            message: 'AutoClair prépare votre espace.',
+            message: 'Chargement en cours…',
             loading: true,
           ),
         ),
@@ -194,7 +195,7 @@ class _VehiclesPageState extends State<VehiclesPage> {
             icon: Icons.directions_car_outlined,
             title: 'Ajoutez votre premier véhicule',
             message:
-                'AutoClair pourra organiser son entretien, ses documents et ses prochaines échéances.',
+                'Suivez son entretien et ses documents.',
             primaryActionLabel: 'Ajouter un véhicule',
             onPrimaryAction: _openCreate,
           ),

@@ -13,27 +13,29 @@ class AppLogo extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: compact ? 38 : 48,
-          height: compact ? 38 : 48,
+          width: compact ? 34 : 48,
+          height: compact ? 34 : 48,
           decoration: BoxDecoration(
             color: AppColors.softPrimary,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Icon(
-            Icons.directions_car_filled_rounded,
+            Icons.route_rounded,
             color: AppColors.primary,
             size: compact ? 24 : 30,
           ),
         ),
         const SizedBox(width: 10),
-        Text(
-          'AutoClair',
+        Flexible(child: Text(
+          'RoadMap Auto',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             color: AppColors.primaryDark,
             fontWeight: FontWeight.w800,
-            fontSize: compact ? 20 : 24,
+            fontSize: compact ? 18 : 24,
           ),
-        ),
+        )),
       ],
     );
   }

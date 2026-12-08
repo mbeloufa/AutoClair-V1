@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/theme/app_theme.dart';
-import '../../core/widgets/app_bottom_nav.dart';
 import '../auth/auth_service.dart';
 
 class AccountPage extends StatefulWidget {
@@ -47,7 +46,7 @@ class _AccountPageState extends State<AccountPage> {
     final user = Supabase.instance.client.auth.currentUser;
     final fullName = user?.userMetadata?['full_name']?.toString().trim();
     final displayName = fullName == null || fullName.isEmpty
-        ? 'Utilisateur AutoClair'
+        ? 'Utilisateur RoadMap Auto'
         : fullName;
     final email = user?.email?.trim() ?? '';
 
@@ -74,13 +73,13 @@ class _AccountPageState extends State<AccountPage> {
               _SettingsTile(
                 icon: Icons.support_agent_outlined,
                 title: 'Aide et signalement',
-                subtitle: 'Contacter le support AutoClair depuis l’application',
+                subtitle: 'Contacter le support RoadMap Auto depuis l’application',
                 onTap: () => context.push('/feedback?source=app'),
               ),
               _SettingsTile(
                 icon: Icons.workspace_premium_outlined,
-                title: 'Mon abonnement et mes achats',
-                subtitle: 'Statut, crédits, restauration et gestion du Store',
+                title: 'Mon abonnement et mes crédits',
+                subtitle: 'Abonnement et crédits',
                 onTap: () => context.push('/premium'),
               ),
               _SettingsTile(
@@ -98,7 +97,7 @@ class _AccountPageState extends State<AccountPage> {
               _SettingsTile(
                 icon: Icons.verified_user_outlined,
                 title: 'Session sécurisée',
-                subtitle: 'Votre connexion est protégée par Supabase Auth',
+                subtitle: 'Votre connexion est sécurisée',
                 statusIcon: Icons.check_circle,
                 statusColor: AppColors.success,
               ),
@@ -139,7 +138,7 @@ class _AccountPageState extends State<AccountPage> {
           ),
         ],
       ),
-      bottomNavigationBar: const AppBottomNav(currentIndex: 4),
+
     );
   }
 
@@ -376,13 +375,13 @@ class _AboutCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'À propos d’AutoClair',
+                  'À propos d’RoadMap Auto',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 5),
                 Text(
                   'Version 1.1 • Une aide à la lecture de vos documents '
-                  'automobiles. AutoClair ne remplace pas un diagnostic '
+                  'automobiles. RoadMap Auto ne remplace pas un diagnostic '
                   'professionnel.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),

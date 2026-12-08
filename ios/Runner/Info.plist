@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>AutoClair</string>
+	<string>RoadMap Auto</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>AutoClair</string>
+	<string>RoadMap Auto</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -36,7 +36,7 @@
     <key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>AutoClair utilise l’appareil photo pour numériser vos documents et photographier vos pneus lors d’un contrôle demandé par vous.</string>
+	<string>RoadMap Auto utilise l’appareil photo pour numériser vos documents et photographier vos pneus lors d’un contrôle demandé par vous.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -78,10 +78,10 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>AutoClair utilise votre position uniquement pendant l’utilisation pour rechercher des services proches ou analyser un trajet demandé par vous. Aucun itinéraire n’est conservé.</string>
+	<string>RoadMap Auto utilise votre position uniquement pendant l’utilisation pour rechercher des services proches ou analyser un trajet demandé par vous. Aucun itinéraire n’est conservé.</string>
 <key>NSPhotoLibraryUsageDescription</key>
-<string>AutoClair accède uniquement aux photos que vous choisissez afin d’analyser vos documents automobiles ou vos pneus lors d’un contrôle demandé par vous.</string>
+<string>RoadMap Auto accède uniquement aux photos que vous choisissez afin d’analyser vos documents automobiles ou vos pneus lors d’un contrôle demandé par vous.</string>
 <key>NSMicrophoneUsageDescription</key>
-<string>AutoClair utilise le microphone uniquement lorsque vous choisissez d’enregistrer un bruit du véhicule pour votre dossier d’assistance.</string>
+<string>RoadMap Auto utilise le microphone uniquement lorsque vous choisissez d’enregistrer un bruit du véhicule pour votre dossier d’assistance.</string>
 </dict>
 </plist>

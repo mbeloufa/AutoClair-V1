@@ -71,7 +71,7 @@ class ActionCenterPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('AutoClair')),
+      appBar: AppBar(title: const Text('RoadMap Auto')),
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
@@ -136,7 +136,7 @@ class _IntroCard extends StatelessWidget {
           ),
           const SizedBox(height: 7),
           Text(
-            'AutoClair vous accompagne dans les moments utiles de la vie de votre véhicule.',
+            'RoadMap Auto vous accompagne dans les moments utiles de la vie de votre véhicule.',
             style: Theme.of(context).textTheme.bodyMedium,
           ),
         ],

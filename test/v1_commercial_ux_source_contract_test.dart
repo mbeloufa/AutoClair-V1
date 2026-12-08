@@ -40,7 +40,7 @@ void main() {
     final router = File('lib/core/router/app_router.dart').readAsStringSync();
 
     expect(router, contains("ValueKey('route-error-state')"));
-    expect(router, contains("'Revenir à AutoClair'"));
+    expect(router, contains("'Revenir à RoadMap Auto'"));
     expect(router, contains("context.go('/start')"));
     expect(router, isNot(contains(r'${state.uri}')));
   });

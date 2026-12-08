@@ -183,7 +183,7 @@ class DriverJourney extends StatelessWidget {
                 SizedBox(width: 9),
                 Flexible(
                   child: Text(
-                    'AutoClair reste à vos côtés',
+                    'RoadMap Auto reste à vos côtés',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.primaryDark,
