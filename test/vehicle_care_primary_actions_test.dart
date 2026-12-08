@@ -29,10 +29,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Ajouter au carnet'), findsOneWidget);
-    expect(find.text('Mettre à jour les km'), findsOneWidget);
-    expect(find.text('Voir les promos'), findsOneWidget);
+    expect(find.text('Kilométrage'), findsOneWidget);
+    expect(find.text('Bons plans'), findsOneWidget);
     expect(find.text('Ajouter un document'), findsOneWidget);
-    expect(find.text('Contrôle pneus IA'), findsOneWidget);
+    expect(find.text('Vérifier mes pneus'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

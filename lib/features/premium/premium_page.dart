@@ -140,7 +140,7 @@ class _PremiumPageState extends State<PremiumPage> {
                 Text(_state!.active ? 'RoadMap Auto Plus' : 'Mon utilisation',
                   style: Theme.of(context).textTheme.headlineSmall),
                 const SizedBox(height: 12),
-                _CommercialBalancesView(balances: _state!.balances),
+                CommercialBalancesView(balances: _state!.balances),
               ],
               const SizedBox(height: 16),
               ExpansionTile(
@@ -316,8 +316,8 @@ class _PremiumPageState extends State<PremiumPage> {
   }
 }
 
-class _CommercialBalancesView extends StatelessWidget {
-  const _CommercialBalancesView({required this.balances});
+class CommercialBalancesView extends StatelessWidget {
+  const CommercialBalancesView({required this.balances, super.key});
   final Map<String,dynamic> balances;
 
   String _creditLabel(String key) => switch (key) {
