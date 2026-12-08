@@ -1,3 +1,4 @@
+import { syncVerifiedPremium, obj, type Product } from "../_shared/revenuecat_commercial.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const corsHeaders = {
@@ -137,6 +138,23 @@ Deno.serve(async (request) => {
     auth: { persistSession: false },
   });
 
+  // Legacy path is kept intact while commercial ingestion is disabled.
+  const {data:policy,error:policyError}=await adminClient.from("commercial_settings")
+    .select("billing_ingest_enabled").eq("singleton",true).single();
+  if(policyError||!policy)return jsonResponse({configured:true,active:false,error:"BILLING_POLICY_UNAVAILABLE"},503);
+  if(policy.billing_ingest_enabled===true){
+    const {data:product,error:productError}=await adminClient.from("commercial_products")
+      .select("code,kind,active,store_product_id,revenuecat_product_id").eq("code","premium_annual").maybeSingle();
+    if(productError)return jsonResponse({configured:true,active:false,error:"CATALOG_UNAVAILABLE"},503);
+    try{
+      const verified=await syncVerifiedPremium(adminClient,user.id,obj(subscriber),product as Product|null);
+      return jsonResponse({configured:true,...verified});
+    }catch(error){
+      console.error("Commercial Premium sync pending",error instanceof Error?error.message:"UNKNOWN");
+      return jsonResponse({configured:true,active:false,error:"PREMIUM_SYNC_PENDING"},503);
+    }
+  }
+
   const { error: upsertError } = await adminClient.rpc(
     "upsert_vehicle_360_entitlement",
     {
@@ -171,40 +189,6 @@ Deno.serve(async (request) => {
       },
       500,
     );
-  }
-
-  // Store-verified annual allocations are granted per renewal cycle.
-  // Inactive products or unconfigured quotas allocate nothing.
-  if (active && effectiveExpiry && typeof entitlement?.product_identifier === "string") {
-    // Exact same period key as the signed RevenueCat webhook.
-    // Billing grace extensions must not create new credit allocations.
-    const purchaseAt = dateValue(entitlement.purchase_date);
-    if (!purchaseAt) {
-      return jsonResponse({configured:true,active:false,error:"CREDIT_CYCLE_INVALID"},503);
-    }
-    const cycle = [
-      entitlement.product_identifier,
-      purchaseAt.toISOString(),
-    ].join(":");
-    const { error: cycleError } = await adminClient.rpc(
-      "commercial_grant_subscription_cycle", {
-        p_user_id:user.id,
-        p_store_product_id:entitlement.product_identifier,
-        p_cycle:cycle,
-        p_expires_at:effectiveExpiry.toISOString(),
-      });
-    if (cycleError) {
-      console.error("Annual credit allocation pending:",cycleError.message);
-      return jsonResponse({configured:true,active:false,error:"CREDIT_ALLOCATION_PENDING"},503);
-    }
-  } else {
-    const { error: revokeError } = await adminClient.rpc(
-      "commercial_revoke_subscription", {p_user_id:user.id},
-    );
-    if (revokeError) {
-      console.error("Annual credit revocation pending:",revokeError.message);
-      return jsonResponse({configured:true,active:false,error:"CREDIT_REVOCATION_PENDING"},503);
-    }
   }
 
   return jsonResponse({
