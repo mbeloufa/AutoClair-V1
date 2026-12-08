@@ -3,6 +3,10 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'lib/**'
+      - 'test/**'
       - 'lib/features/premium/**'
       - 'lib/features/commercial_offers/**'
       - 'test/promo_v7_display_test.dart'
@@ -22,7 +26,7 @@ concurrency:
 
 jobs:
   flutter-lot1:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -30,9 +34,16 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.47.7'
           cache: true
-      - name: Install dependencies
-        run: flutter pub get
+      - name: Verify pinned Flutter SDK
+        run: |
+          flutter --version --machine | python3 -c 'import json,sys; v=json.load(sys.stdin); assert v["frameworkVersion"]=="3.47.7",v["frameworkVersion"]; print(v["frameworkVersion"],v["frameworkRevision"],v["dartSdkVersion"])'
+      - name: Install dependencies and inspect SDK pin changes
+        run: |
+          flutter pub get
+          git diff -- pubspec.lock
+          flutter pub get --enforce-lockfile
       - name: Analyze edited Flutter features
         run: flutter analyze --no-fatal-infos lib/features/commercial_offers lib/app.dart lib/core/router/app_router.dart lib/features/premium lib/features/auth lib/features/account lib/features/home/account_page.dart lib/features/support lib/features/vehicle_care/vehicle_event_notification_service.dart lib/features/vehicle_insights/vehicle_360_access_card.dart lib/features/vehicle_insights/vehicle_360_page.dart
       - name: Run catalog and commercial regression tests
@@ -43,3 +54,10 @@ jobs:
         run: flutter test --no-pub
       - name: Build Android debug smoke artifact
         run: flutter build apk --debug --no-pub
+      - name: Upload debug APK for local tests only
+        uses: actions/upload-artifact@v4
+        with:
+          name: AutoClair-debug-1.0.0-local-test
+          path: build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
