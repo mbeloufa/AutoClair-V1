@@ -1,3 +1,4 @@
+import { requireCommercialBudget } from "../_shared/commercial_budget.ts";
 import { authenticate } from "../_shared/auth.ts";
 import { corsHeaders, jsonResponse } from "../_shared/cors.ts";
 import {
@@ -443,7 +444,7 @@ Deno.serve(async (req: Request) => {
         throw new Error("COMMERCIAL_CREDIT_RESERVATION_FAILED");
       }
       if (!isRecord(reservation) || reservation.ok !== true ||
-          reservation.status !== "reserved") {
+          reservation.status !== "reserved" || reservation.acquired !== true) {
         throw new Error("NO_REPORT_CREDIT");
       }
       commercialReserved = true;
@@ -475,6 +476,7 @@ Deno.serve(async (req: Request) => {
       vehicle_snapshot: compactSnapshot,
     };
 
+    await requireCommercialBudget(adminClient, userId, "vehicle_360");
     const openAi = await callOpenAi(aiInput);
     const allowedSources = new Set(sources.map((source) => source.source_id));
     const filteredAi = filterInvalidSourceIds(
