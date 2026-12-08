@@ -130,6 +130,9 @@ jobs:
           target: ${{ matrix.target }}
           arch: x86_64
           profile: pixel_7
+          # 16 KB system image previously killed foreground app due to LOW_MEMORY.
+          # Same APK passed a 60-second run with 4096M in run 48023203325.
+          ram-size: 4096M
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: bash scripts/android_rc_emulator_smoke.sh ${{ matrix.page }} rc-test/AutoClair-CI-ONLY.apk emulator-evidence
