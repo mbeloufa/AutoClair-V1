@@ -7,7 +7,9 @@ import 'commercial_offers_service.dart';
 import 'purchase_offer_search_service.dart';
 
 class PurchaseOfferSearchPage extends StatefulWidget {
-  const PurchaseOfferSearchPage({super.key});
+  const PurchaseOfferSearchPage({super.key, this.service});
+
+  final PurchaseOfferSearchService? service;
 
   @override
   State<PurchaseOfferSearchPage> createState() =>
@@ -15,7 +17,7 @@ class PurchaseOfferSearchPage extends StatefulWidget {
 }
 
 class _PurchaseOfferSearchPageState extends State<PurchaseOfferSearchPage> {
-  final _service = PurchaseOfferSearchService();
+  late final _service = widget.service ?? PurchaseOfferSearchService();
   final _modelController = TextEditingController();
 
   PurchaseOfferSearchBundle? _bundle;
@@ -24,6 +26,8 @@ class _PurchaseOfferSearchPageState extends State<PurchaseOfferSearchPage> {
   String _fuel = 'ALL';
   bool _loading = true;
   String? _errorMessage;
+  int _requestId = 0;
+  int _filterEpoch = 0;
 
   @override
   void initState() {
@@ -38,6 +42,8 @@ class _PurchaseOfferSearchPageState extends State<PurchaseOfferSearchPage> {
   }
 
   Future<void> _search() async {
+    if (!mounted) return;
+    final requestId = ++_requestId;
     setState(() {
       _loading = true;
       _errorMessage = null;
@@ -52,18 +58,23 @@ class _PurchaseOfferSearchPageState extends State<PurchaseOfferSearchPage> {
           vehicleKind: _vehicleKind,
         ),
       );
-      if (!mounted) return;
+      if (!mounted || requestId != _requestId) return;
       setState(() => _bundle = result);
     } on CommercialOffersException catch (error) {
-      if (mounted) setState(() => _errorMessage = error.message);
+      if (mounted && requestId == _requestId) {
+        setState(() => _errorMessage = error.message);
+      }
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && requestId == _requestId) {
+        setState(() => _loading = false);
+      }
     }
   }
 
   Future<void> _reset() async {
     _modelController.clear();
     setState(() {
+      _filterEpoch++;
       _selectedBrand = null;
       _vehicleKind = 'ALL';
       _fuel = 'ALL';
@@ -116,6 +127,7 @@ class _PurchaseOfferSearchPageState extends State<PurchaseOfferSearchPage> {
             const _PurchaseHero(),
             const SizedBox(height: 16),
             _SearchPanel(
+              key: ValueKey(_filterEpoch),
               brands: _bundle?.availableBrands ?? const [],
               selectedBrand: _selectedBrand,
               modelController: _modelController,
@@ -133,7 +145,9 @@ class _PurchaseOfferSearchPageState extends State<PurchaseOfferSearchPage> {
               const LinearProgressIndicator(),
             ],
             const SizedBox(height: 18),
-            if (_errorMessage != null)
+            if (_loading)
+              const SizedBox.shrink()
+            else if (_errorMessage != null)
               _MessagePanel(
                 icon: Icons.cloud_off_rounded,
                 message: _errorMessage!,
@@ -218,6 +232,7 @@ class _PurchaseHero extends StatelessWidget {
 
 class _SearchPanel extends StatelessWidget {
   const _SearchPanel({
+    super.key,
     required this.brands,
     required this.selectedBrand,
     required this.modelController,
@@ -245,11 +260,12 @@ class _SearchPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sortedBrands = [...brands]..sort();
-    final safeBrand =
-        selectedBrand != null && sortedBrands.contains(selectedBrand)
-        ? selectedBrand
-        : null;
+    // Keep an applied brand visible even when the response has no matches.
+    final sortedBrands = {
+      ...brands,
+      if (selectedBrand != null) selectedBrand!,
+    }.toList()..sort();
+    final safeBrand = selectedBrand;
 
     return Container(
       padding: const EdgeInsets.all(16),
