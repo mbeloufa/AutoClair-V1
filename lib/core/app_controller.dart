@@ -32,10 +32,10 @@ class AppController extends ChangeNotifier {
   bool get isAuthenticated => _session != null;
   bool get onboardingCompleted => _onboardingCompleted;
 
-  Future<void> completeOnboarding() async {
+  Future<void> completeOnboarding({bool notify = true}) async {
     await _onboardingStore.setCompleted(true);
     _onboardingCompleted = true;
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 
   @override

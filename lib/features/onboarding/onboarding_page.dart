@@ -21,9 +21,17 @@ class _OnboardingPageState extends State<OnboardingPage> {
     if (_isFinishing) return;
 
     setState(() => _isFinishing = true);
-    await widget.controller.completeOnboarding();
-
-    if (mounted) context.go(register ? '/register' : '/login');
+    try {
+      // Let the explicit destination win over the router's automatic redirect.
+      await widget.controller.completeOnboarding(notify: false);
+      if (mounted) context.go(register ? '/register' : '/login');
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isFinishing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Impossible de continuer. Réessayez.')),
+      );
+    }
   }
 
   @override

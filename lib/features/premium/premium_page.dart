@@ -148,7 +148,10 @@ class _PremiumPageState extends State<PremiumPage> {
                 children: const [
                   _PlanSummary(title: PremiumCatalog.freeTitle, benefits: PremiumCatalog.freeBenefits),
                   SizedBox(height: 10),
-                  _PlanSummary(title: PremiumCatalog.premiumTitle, benefits: PremiumCatalog.premiumBenefits, highlighted: true),
+                  _PlanSummary(title: PremiumCatalog.premiumTitle, benefits: [
+                    'Des analyses et bilans supplémentaires selon la formule.',
+                    'Vos résultats restent accessibles après la fin de l’abonnement.',
+                  ], highlighted: true),
                 ],
               ),
               if (_state?.salesEnabled == true && _state!.packOffers.isNotEmpty) ...[
@@ -370,6 +373,7 @@ class _PackPurchaseCard extends StatelessWidget {
       title: Text(offer.catalog.name),
       subtitle: Text('${offer.quantity} crédit(s) · ${offer.price}'),
       trailing: FilledButton(
+        style: FilledButton.styleFrom(minimumSize: const Size(88, 48), padding: const EdgeInsets.symmetric(horizontal: 12)),
         onPressed: busy ? null : onPressed,
         child: const Text('Acheter'),
       ),
@@ -474,6 +478,7 @@ class _OfferCard extends StatelessWidget {
             ),
             const SizedBox(width: 12),
             FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(88, 48), padding: const EdgeInsets.symmetric(horizontal: 12)),
               onPressed: busy ? null : onPressed,
               child: const Text('Choisir'),
             ),

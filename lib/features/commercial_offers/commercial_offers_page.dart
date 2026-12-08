@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../vehicles/vehicle.dart';
@@ -352,7 +353,10 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
     }
 
     if (_vehicles.isEmpty) {
-      return const _NoVehicleOffersState();
+      return _NoVehicleOffersState(onAdd: () async {
+        final changed = await context.push<bool>('/vehicles/new');
+        if (changed == true && mounted) await _load();
+      });
     }
 
     final vehicle = _vehicle!;
@@ -438,7 +442,8 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
 }
 
 class _NoVehicleOffersState extends StatelessWidget {
-  const _NoVehicleOffersState();
+  const _NoVehicleOffersState({required this.onAdd});
+  final VoidCallback onAdd;
 
   @override
   Widget build(BuildContext context) {
@@ -455,10 +460,12 @@ class _NoVehicleOffersState extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Text(
-              'Ajoutez un véhicule pour voir les promotions compatibles.',
+              'Ajoutez votre voiture pour trouver des offres adaptées.',
               textAlign: TextAlign.center,
               style: Theme.of(context).textTheme.titleMedium,
             ),
+            const SizedBox(height: 16),
+            FilledButton(onPressed: onAdd, child: const Text('Ajouter ma voiture')),
           ],
         ),
       ),

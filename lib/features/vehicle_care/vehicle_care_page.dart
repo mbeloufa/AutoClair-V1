@@ -591,14 +591,16 @@ class _VehicleCarePageState extends State<VehicleCarePage> {
                 onAction: _handleAssistantTarget,
               ),
               const SizedBox(height: 12),
-              Offstage(
-                offstage: true,
-                child: VehicleSmartReminderCard(
+              ExpansionTile(
+                title: const Text('Mes rappels'),
+                children: [
+                VehicleSmartReminderCard(
                   enabled: _smartRemindersEnabled,
                   busy: _smartReminderBusy || !_smartReminderPreferenceLoaded,
                   availableCount: smartReminderPlans.length,
                   onChanged: (value) => unawaited(_setSmartReminders(value)),
                 ),
+                ],
               ),
               const SizedBox(height: 14),
               VehicleCarePrimaryActions(
@@ -803,7 +805,7 @@ class VehicleCarePrimaryActions extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final compact = constraints.maxWidth < 360;
+        final compact = constraints.maxWidth < 290 || MediaQuery.textScalerOf(context).scale(14) > 20;
         final width = compact
             ? constraints.maxWidth
             : (constraints.maxWidth - 12) / 2;
@@ -865,7 +867,6 @@ class _ActionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: width,
-      height: 74,
       child: Material(
         color: AppColors.surface,
         shape: RoundedRectangleBorder(

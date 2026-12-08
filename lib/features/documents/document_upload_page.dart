@@ -44,6 +44,7 @@ class _DocumentUploadPageState extends State<DocumentUploadPage> {
   bool _pickingFile = false;
   bool _scanningDocument = false;
   bool _processing = false;
+  bool _consentInProgress = false;
   String? _loadError;
   String? _journeyError;
   String _progressMessage = '';
@@ -81,7 +82,9 @@ class _DocumentUploadPageState extends State<DocumentUploadPage> {
       if (!mounted) return;
       setState(() {
         _vehicles = vehicles;
-        _selectedVehicleId = vehicles.isEmpty ? null : vehicles.first.id;
+        _selectedVehicleId = vehicles.isEmpty ? null : vehicles.firstWhere(
+          (vehicle) => vehicle.isPrimary, orElse: () => vehicles.first,
+        ).id;
       });
     } on TimeoutException {
       if (mounted) {
@@ -173,7 +176,7 @@ class _DocumentUploadPageState extends State<DocumentUploadPage> {
   }
 
   Future<void> _startAnalysis() async {
-    if (_processing || _pickingFile || _scanningDocument) return;
+    if (_processing || _selectingDocument || _consentInProgress) return;
 
     if (!_documentAlreadyUploaded) {
       if (!_formKey.currentState!.validate()) return;
@@ -187,7 +190,10 @@ class _DocumentUploadPageState extends State<DocumentUploadPage> {
       }
     }
 
-    final disclosed = await showDialog<bool>(
+    setState(() => _consentInProgress = true);
+    bool? disclosed;
+    try {
+      disclosed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('Analyse par intelligence artificielle'),
@@ -211,6 +217,9 @@ class _DocumentUploadPageState extends State<DocumentUploadPage> {
         ],
       ),
     );
+    } finally {
+      if (mounted) setState(() => _consentInProgress = false);
+    }
     if (disclosed != true || !mounted) return;
 
     setState(() {
@@ -471,7 +480,8 @@ class _DocumentUploadPageState extends State<DocumentUploadPage> {
           const _SecurityNotice(),
           const SizedBox(height: 24),
           FilledButton.icon(
-            onPressed: _startAnalysis,
+            onPressed: _selectingDocument || _consentInProgress ||
+                (!_documentAlreadyUploaded && _selectedFile == null) ? null : _startAnalysis,
             icon: Icon(
               _stage == _AnalysisStage.failed
                   ? Icons.refresh_rounded

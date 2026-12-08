@@ -92,21 +92,21 @@ class PremiumService {
       throw const PremiumException('Reconnectez-vous pour voir Premium.');
     }
 
+    Map<String, dynamic> balances = const {};
+    try {
+      final result = await _client.rpc('get_commercial_balances');
+      if (result is Map) balances = Map<String, dynamic>.from(result);
+    } catch (_) {
+      // Read failures do not imply a zero balance.
+    }
+
     if (!_mobile || _publicKey.isEmpty) {
-      Map<String, dynamic> balances = const {};
-      try {
-        final result = await _client.rpc('get_commercial_balances');
-        if (result is Map) balances = Map<String, dynamic>.from(result);
-      } catch (_) {
-        // Missing server balances remain unknown, never fabricated.
-      }
       return PremiumState(
         balances: balances,
         configured: false,
         active: false,
-        offers: <PremiumOffer>[],
-        message:
-            'Les achats ne sont pas encore disponibles.',
+        offers: const <PremiumOffer>[],
+        message: 'Les achats ne sont pas encore disponibles.',
       );
     }
 
@@ -161,7 +161,6 @@ class PremiumService {
       }
 
       final packOffers = <PackOffer>[];
-      Map<String, dynamic> balances = const <String, dynamic>{};
       try {
         final rows = await _client
             .from('commercial_products')
@@ -193,8 +192,6 @@ class PremiumService {
             ));
           }
         }
-        final result = await _client.rpc('get_commercial_balances');
-        if (result is Map) balances = Map<String, dynamic>.from(result);
       } catch (_) {
         // Versions serveur plus anciennes : achats bloqués, solde non inventé.
       }
@@ -214,9 +211,12 @@ class PremiumService {
             : null,
       );
     } catch (_) {
-      throw const PremiumException(
-        'Impossible de charger Premium pour le moment. '
-        'Réessayez un peu plus tard.',
+      return PremiumState(
+        balances: balances,
+        configured: false,
+        active: false,
+        offers: const <PremiumOffer>[],
+        message: 'Les achats sont momentanément indisponibles.',
       );
     }
   }

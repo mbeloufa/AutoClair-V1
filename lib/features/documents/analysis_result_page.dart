@@ -200,6 +200,8 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           ExpansionTile(
             key: const ValueKey('roadmap-analysis-details'),
             title: const Text('Détails et conseils'),
+            initiallyExpanded: !result.isContractDocument &&
+                !result.isTechnicalInspection && !ServiceDocumentAnalysisCard.supports(result),
             children: [
           if (!result.isContractDocument) ...[
             const SizedBox(height: 14),
@@ -210,14 +212,15 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
             const SizedBox(height: 14),
             _OperationsListCard(result: result),
           ],
+
+
+            ],
+          ),
           if (result.usefulObservations.isNotEmpty ||
               result.usefulQuestions.isNotEmpty) ...[
             const SizedBox(height: 14),
             _OptionalAdviceCard(result: result),
           ],
-
-            ],
-          ),
           const SizedBox(height: 20),
           OutlinedButton.icon(
             onPressed: () => context.go('/history'),
