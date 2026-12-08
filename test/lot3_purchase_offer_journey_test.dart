@@ -31,6 +31,8 @@ PurchaseOfferSearchBundle _bundle({List<String> brands = const ['Renault']}) =>
 
 void main() {
   testWidgets('a newer refresh wins over an earlier pending response', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(480, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final fake = _FakeSearch();
     await tester.pumpWidget(MaterialApp(home: PurchaseOfferSearchPage(service: fake)));
     expect(fake.calls, hasLength(1));
@@ -39,6 +41,7 @@ void main() {
     await tester.pump();
     expect(fake.calls, hasLength(2));
     fake.replies[1].complete(_bundle(brands: ['Peugeot']));
+    await tester.pump();
     await pending;
     await tester.pumpAndSettle();
     fake.replies[0].complete(_bundle(brands: ['Renault']));
@@ -53,6 +56,8 @@ void main() {
   });
 
   testWidgets('reset clears the visible model, brand, type and fuel', (tester) async {
+    await tester.binding.setSurfaceSize(const Size(480, 1200));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final fake = _FakeSearch();
     await tester.pumpWidget(MaterialApp(home: PurchaseOfferSearchPage(service: fake)));
     fake.replies.single.complete(_bundle());

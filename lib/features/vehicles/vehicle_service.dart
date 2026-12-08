@@ -8,6 +8,16 @@ class VehicleServiceException implements Exception {
   final String message;
 }
 
+/// The initial vehicle write succeeded; a follow-up step did not.
+/// Retrying on this ID prevents creating a second vehicle.
+class VehicleSaveIncompleteException extends VehicleServiceException {
+  const VehicleSaveIncompleteException(this.vehicleId)
+      : super('Le véhicule est enregistré, mais sa finalisation a échoué. '
+            'Réessayez pour compléter ce même véhicule.');
+
+  final String vehicleId;
+}
+
 class VehicleService {
   SupabaseClient get _client => Supabase.instance.client;
 
@@ -84,20 +94,25 @@ class VehicleService {
         );
       }
 
-      await _client.rpc(
-        'set_vehicle_first_registration_date',
-        params: {
-          'p_vehicle_id': savedVehicle.id,
-          'p_first_registration_date': _dateOnly(firstRegistrationDate),
-        },
-      );
+      try {
+        await _client.rpc(
+          'set_vehicle_first_registration_date',
+          params: {
+            'p_vehicle_id': savedVehicle.id,
+            'p_first_registration_date': _dateOnly(firstRegistrationDate),
+          },
+        );
 
-      await _client.rpc(
-        'match_vehicle_recalls',
-        params: {'p_vehicle_id': savedVehicle.id},
-      );
+        await _client.rpc(
+          'match_vehicle_recalls',
+          params: {'p_vehicle_id': savedVehicle.id},
+        );
 
-      return await fetchVehicle(savedVehicle.id);
+        return await fetchVehicle(savedVehicle.id);
+      } catch (_) {
+        // The first RPC is already committed. Do not retry a create blindly.
+        throw VehicleSaveIncompleteException(savedVehicle.id);
+      }
     } on VehicleServiceException {
       rethrow;
     } catch (error) {

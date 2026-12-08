@@ -13,17 +13,19 @@ enum _OfferScope { currentVehicle, purchase }
 enum _OfferView { relevant, all, saved }
 
 class CommercialOffersPage extends StatefulWidget {
-  const CommercialOffersPage({this.vehicleId, super.key});
+  const CommercialOffersPage({this.vehicleId, this.vehicleService, this.offersService, super.key});
 
   final String? vehicleId;
+  final VehicleService? vehicleService;
+  final CommercialOffersService? offersService;
 
   @override
   State<CommercialOffersPage> createState() => _CommercialOffersPageState();
 }
 
 class _CommercialOffersPageState extends State<CommercialOffersPage> {
-  final _vehicleService = VehicleService();
-  final _offersService = CommercialOffersService();
+  late final _vehicleService = widget.vehicleService ?? VehicleService();
+  late final _offersService = widget.offersService ?? CommercialOffersService();
 
   List<Vehicle> _vehicles = const [];
   String? _selectedVehicleId;
@@ -317,7 +319,7 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
             tooltip: 'Actualiser les résultats',
           ),
           PopupMenuButton<String>(
-            enabled: !_loading && !_actionInProgress && _selectedVehicleId != null,
+            enabled: !_loading && !_actionInProgress && _selectedVehicleId != null && _errorMessage == null,
             onSelected: (value) {
               if (value == 'reset') _resetDismissed();
             },

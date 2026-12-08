@@ -50,6 +50,7 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
   bool _loading = false;
   bool _saving = false;
   String? _loadError;
+  String? _savedVehicleId;
 
   @override
   void initState() {
@@ -198,7 +199,7 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
 
     try {
       await _service.saveVehicle(
-        vehicleId: widget.vehicleId,
+        vehicleId: _savedVehicleId ?? widget.vehicleId,
         nickname: _nicknameController.text,
         make: VehicleBrandCatalog.canonicalValue(_makeController.text),
         model: _modelController.text,
@@ -226,6 +227,13 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
       );
 
       context.pop(true);
+    } on VehicleSaveIncompleteException catch (error) {
+      if (mounted) {
+        setState(() => _savedVehicleId = error.vehicleId);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(error.message)),
+        );
+      }
     } on VehicleServiceException catch (error) {
       if (mounted) {
         ScaffoldMessenger.of(

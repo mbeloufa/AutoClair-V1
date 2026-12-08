@@ -11,23 +11,12 @@ test -s "$aab" && test -s "$apk"
 sdk="$ANDROID_HOME"
 tools="$sdk/build-tools/36.0.0"
 test -x "$tools/apksigner" && test -x "$tools/zipalign" && test -x "$tools/aapt"
-# Verify a pinned upstream binary against its SHA-256 digest published by GitHub.
+# Pin the official release asset digest (GitHub release metadata checked 2026-12-08).
+# No unauthenticated metadata API request at build time (previously HTTP 403).
+# A failed asset download or SHA mismatch still fails closed.
 bundletool_version="1.18.3"
 jar="$RUNNER_TEMP/bundletool-all-$bundletool_version.jar"
-metadata="$RUNNER_TEMP/bundletool-release.json"
-curl -fsSL --retry 2 -H "Accept: application/vnd.github+json" \
-  "https://api.github.com/repos/google/bundletool/releases/tags/$bundletool_version" -o "$metadata"
-digest="$(python3 - "$metadata" "$bundletool_version" <<'PY'
-import json,re,sys
-data=json.load(open(sys.argv[1]))
-name=f"bundletool-all-{sys.argv[2]}.jar"
-matches=[x for x in data["assets"] if x["name"]==name]
-assert len(matches)==1, "bundletool asset missing"
-digest=matches[0].get("digest","")
-assert re.fullmatch(r"sha256:[0-9a-f]{64}",digest), "official digest missing"
-print(digest.split(":")[1])
-PY
-)"
+digest="a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29"
 curl -fsSL --retry 2 \
   "https://github.com/google/bundletool/releases/download/$bundletool_version/bundletool-all-$bundletool_version.jar" -o "$jar"
 printf '%s  %s\n' "$digest" "$jar" | sha256sum --check
