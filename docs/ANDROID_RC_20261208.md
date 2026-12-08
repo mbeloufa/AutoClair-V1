@@ -47,3 +47,14 @@ Installation propre et mise à jour si même signature ; lancement hors ligne et
 ## Retour arrière
 
 Le commit antérieur est conservé. Ne jamais réécrire la branche principale ni effacer les données. Les corrections RC sont circonscrites à la compilation, au lockfile, à la version et à la recette. En cas d'échec, arrêter l'autorisation de diffusion et corriger le défaut précis ; ne pas neutraliser les contrôles. Les migrations commerciales et le modèle économique sont le lot suivant.
+
+## Décision de recette du binaire verrouillé (8 décembre 2026)
+
+- Run Flutter final 48020581707 : 492 tests réussis, aucune erreur d'analyse statique, compilation APK réussie. SQL 48020581447 : réussi, notamment réservations concurrentes, RLS et idempotence. Deno 48020581560 : 25 tests réussis. Vérificateur binaire : 8/8 tests.
+- Build 48020581482 : contrôle de signature CI, bundletool, manifestes, ABI, ELF et ZIP 16 Ko réussi. Démarrage Android 16 / 4 Ko réussi. Le job Android 15 / 16 Ko de ce run a échoué ; le run complet reste donc en échec.
+- Diagnostic exact APK 48022744243 : arrêt documenté par Android avec reason=3 (LOW_MEMORY), lowmemorykiller a libéré 232188 kB RSS, journal de crash AutoClair vide. D'autres processus système ont également été tués.
+- Retest exact APK 48023203325 : réussi sur Android 15 / 16 Ko avec 4096M de RAM invitée, 30 observations du même PID 2539 sur 60 secondes et activité au premier plan. Pas d'arrêt ni crash AutoClair. Le journal contient une exception du processus Google Play Services, distincte d'AutoClair. Preuves : https://github.com/mbeloufa/AutoClair-V1/actions/runs/48023203325/artifacts/16150826560.
+- APK SHA-256 : 2cd0272a539c9cac96a9bedb397646cedadb7458c49fc2d22dfba321c898bc40. AAB SHA-256 : 3ee8b38089384c807570b3da5399d75b3613d15a4c3b9b39830599b6673459cc. Le checkout CI est le merge commit b4777ce917c52973a387b1124264ebcd0c9d16b5, sans diff de fichiers avec c9eab102cbd7eca1bafdbe2d8494323d23b47f16.
+- La PR #2 garde la configuration de recette RAM corrigée (commit 9a98eb37a17561af3aa00a66803eccd3603ac702) et la documentation ; elle ne change pas le code de l'application. Ne pas confondre les résultats du binaire déjà vérifié avec un nouveau build sur un autre commit. Le workflow global de la PR #2 doit être contrôlé avant intégration.
+
+**GO pour recette interne limitée du binaire exact ; NO-GO pour diffusion Google Play.** Restent la recette physique, particulièrement sur appareils peu dotés en mémoire et ARM64 16 Ko, la signature d'upload Play réelle, la validation commerciale/backend et conformité. Aucun achat en production ni publication n'est autorisé par ce dossier.
