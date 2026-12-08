@@ -129,39 +129,33 @@ class _PremiumPageState extends State<PremiumPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Mon abonnement et mes achats')),
+      appBar: AppBar(title: const Text('Abonnement et crédits')),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _load,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 18, 20, 32),
             children: [
-              const _PremiumHero(),
-              const SizedBox(height: 20),
-              const _PlanSummary(
-                title: PremiumCatalog.freeTitle,
-                benefits: PremiumCatalog.freeBenefits,
-              ),
-              const SizedBox(height: 14),
-              const _PlanSummary(
-                title: PremiumCatalog.premiumTitle,
-                benefits: PremiumCatalog.premiumBenefits,
-                highlighted: true,
-              ),
-              const SizedBox(height: 14),
-              _PacksSummary(
-                offers: _state?.packOffers ?? const <PackOffer>[],
-              ),
               if (_state != null) ...[
+                Text(_state!.active ? 'RoadMap Auto Plus' : 'Mon utilisation',
+                  style: Theme.of(context).textTheme.headlineSmall),
                 const SizedBox(height: 12),
                 _CommercialBalancesView(balances: _state!.balances),
-                if (_state!.salesEnabled)
-                  for (final offer in _state!.packOffers)
-                    _PackPurchaseCard(
-                      offer: offer,
-                      busy: _busy,
-                      onPressed: () => _purchasePack(offer),
-                    ),
+              ],
+              const SizedBox(height: 16),
+              ExpansionTile(
+                title: const Text('Comparer les formules'),
+                children: const [
+                  _PlanSummary(title: PremiumCatalog.freeTitle, benefits: PremiumCatalog.freeBenefits),
+                  SizedBox(height: 10),
+                  _PlanSummary(title: PremiumCatalog.premiumTitle, benefits: PremiumCatalog.premiumBenefits, highlighted: true),
+                ],
+              ),
+              if (_state?.salesEnabled == true && _state!.packOffers.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                const Text('Crédits sans abonnement'),
+                for (final offer in _state!.packOffers)
+                  _PackPurchaseCard(offer: offer, busy: _busy, onPressed: () => _purchasePack(offer)),
               ],
               const SizedBox(height: 20),
               if (_loading)
@@ -210,10 +204,8 @@ class _PremiumPageState extends State<PremiumPage> {
             icon: state.active ? Icons.verified_outlined : Icons.info_outline,
             title: state.active ? 'Abonnement actuel reconnu' : 'Achats en préparation',
             message: state.active
-                ? 'Votre abonnement existant reste pris en compte. '
-                  'Les prochains achats ouvriront une fois les quotas sécurisés.'
-                : 'Les tarifs et quantités des packs seront affichés '
-                  'avant toute mise en vente. Aucun paiement n’est demandé.',
+                ? 'Votre abonnement reste reconnu.'
+                : 'Aucun achat disponible pour le moment.',
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
@@ -236,9 +228,9 @@ class _PremiumPageState extends State<PremiumPage> {
         children: [
           const _MessageCard(
             icon: Icons.verified_outlined,
-            title: 'Premium actif',
+            title: 'RoadMap Auto Plus actif',
             message:
-                'Votre abonnement est reconnu. Le compteur des nouveaux traitements doit être confirmé côté serveur.',
+                'Vos droits sont vérifiés avant chaque utilisation.',
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
@@ -325,10 +317,22 @@ class _CommercialBalancesView extends StatelessWidget {
   const _CommercialBalancesView({required this.balances});
   final Map<String,dynamic> balances;
 
+  String _creditLabel(String key) => switch (key) {
+    'document' => 'Analyses de documents',
+    'vehicle_360' => 'Bilans 360',
+    _ => key.replaceAll('_', ' '),
+  };
+
+  String _creditTotal(Map raw) {
+    final values = ['subscription', 'purchased', 'offered'].map((key) => raw[key]);
+    if (values.any((v) => v is! num || v < 0)) return 'À vérifier';
+    return '${values.cast<num>().fold<num>(0, (a, b) => a + b)}';
+  }
+
   @override
   Widget build(BuildContext context) {
     if (balances.isEmpty) {
-      return const Text('Soldes non disponibles : actualisez votre compte.');
+      return const Text('Crédits non affichables pour le moment.');
     }
     return Card(
       child: Padding(
@@ -339,7 +343,12 @@ class _CommercialBalancesView extends StatelessWidget {
             Text('Mes crédits', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             for (final entry in balances.entries)
-              Text('${entry.key} — ${entry.value}'),
+              if (entry.value is Map)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(_creditLabel(entry.key)),
+                  trailing: Text(_creditTotal(entry.value as Map)),
+                ),
           ],
         ),
       ),
@@ -364,92 +373,6 @@ class _PackPurchaseCard extends StatelessWidget {
         onPressed: busy ? null : onPressed,
         child: const Text('Acheter'),
       ),
-    );
-  }
-}
-
-class _PacksSummary extends StatelessWidget {
-  const _PacksSummary({required this.offers});
-  final List<PackOffer> offers;
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Achats ponctuels, sans abonnement',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
-            const SizedBox(height: 8),
-            for (final pack in PremiumCatalog.packs)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 5),
-                child: Row(
-                  children: [
-                    const Icon(Icons.inventory_2_outlined, size: 18),
-                    const SizedBox(width: 9),
-                    Expanded(child: Text(pack.name)),
-                    const SizedBox(width: 8),
-                    Text(() {
-                      for (final offer in offers) {
-                        if (offer.catalog.code == pack.code) {
-                          return '${offer.quantity} × ${offer.price}';
-                        }
-                      }
-                      return 'En préparation';
-                    }()),
-                  ],
-                ),
-              ),
-            const SizedBox(height: 8),
-            Text('Les prix applicables sont ceux du Store. '
-                 'Aucun paiement ne peut démarrer tant que les produits '
-                 'ne sont pas activés côté serveur.',
-              style: Theme.of(context).textTheme.bodySmall),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _PremiumHero extends StatelessWidget {
-  const _PremiumHero();
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: 72,
-          height: 72,
-          decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primaryContainer,
-            borderRadius: BorderRadius.circular(24),
-          ),
-          child: Icon(
-            Icons.auto_awesome,
-            size: 36,
-            color: Theme.of(context).colorScheme.primary,
-          ),
-        ),
-        const SizedBox(height: 14),
-        Text(
-          'Gardez une vision claire de votre voiture',
-          textAlign: TextAlign.center,
-          style: Theme.of(
-            context,
-          ).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          'Découvrez le Bilan 360 offert et consultez les formules annuelles ou les futurs packs, sans abonnement obligatoire pour un pack.',
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyLarge,
-        ),
-      ],
     );
   }
 }

@@ -145,7 +145,7 @@ class VehicleEventNotificationService {
     final scheduledDate = tz.TZDateTime.from(plan.reminderAt, tz.local);
     await _plugin.zonedSchedule(
       plan.notificationId,
-      'Rappel AutoClair',
+      'Rappel RoadMap Auto',
       '${plan.eventTitle} · $vehicleLabel',
       scheduledDate,
       const NotificationDetails(
@@ -177,7 +177,7 @@ class VehicleEventNotificationService {
     final scheduledDate = tz.TZDateTime.from(plan.reminderAt, tz.local);
     await _plugin.zonedSchedule(
       plan.notificationId,
-      'À prévoir avec AutoClair',
+      'À prévoir avec RoadMap Auto',
       '${plan.title} · $vehicleLabel',
       scheduledDate,
       const NotificationDetails(

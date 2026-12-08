@@ -48,12 +48,12 @@ class Vehicle360AccessCard extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   access.entitled
-                      ? 'Votre abonnement est actif. Les règles des nouveaux bilans seront précisées avant ouverture des ventes V1.'
+                      ? 'Abonnement reconnu. Les droits restent vérifiés avant chaque bilan.'
                       : access.creditBalance > 0
-                      ? 'Un crédit est utilisé uniquement si un nouveau bilan doit être généré.'
+                      ? '1 crédit par nouveau bilan.'
                       : access.trialAvailable
-                      ? 'Votre premier Bilan AutoClair 360 peut être réellement testé gratuitement.'
-                      : 'Un abonnement Premium ou un crédit sera nécessaire pour générer un nouveau bilan.',
+                      ? 'Votre premier bilan est offert.'
+                      : 'Un crédit ou un droit actif est nécessaire.',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ],

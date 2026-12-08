@@ -29,8 +29,8 @@ void main() {
           'Le service de recherche doit importer CommercialOffersException.',
     );
     expect(purchaseService, contains('on CommercialOffersException'));
-    expect(vehiclePage, contains("title: const Text('Offres après-vente')"));
-    expect(vehiclePage, contains('Après-vente ·'));
+    expect(vehiclePage, contains("title: const Text('Bons plans pour ma voiture')"));
+    expect(vehiclePage, contains('currentVehicleCount offres'));
     expect(hub, contains("'/bons-plans/vehicule'"));
     expect(hub, contains("'/offers'"));
     expect(router, contains("path: '/bons-plans/vehicule'"));

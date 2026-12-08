@@ -93,12 +93,20 @@ class PremiumService {
     }
 
     if (!_mobile || _publicKey.isEmpty) {
-      return const PremiumState(
+      Map<String, dynamic> balances = const {};
+      try {
+        final result = await _client.rpc('get_commercial_balances');
+        if (result is Map) balances = Map<String, dynamic>.from(result);
+      } catch (_) {
+        // Missing server balances remain unknown, never fabricated.
+      }
+      return PremiumState(
+        balances: balances,
         configured: false,
         active: false,
         offers: <PremiumOffer>[],
         message:
-            'Premium sera disponible ici dès que les achats Store seront ouverts.',
+            'Les achats ne sont pas encore disponibles.',
       );
     }
 

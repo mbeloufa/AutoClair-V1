@@ -88,7 +88,7 @@ class _Vehicle360PageState extends State<Vehicle360Page> {
         builder: (dialogContext) => AlertDialog(
           title: const Text('Utiliser votre essai gratuit ?'),
           content: const Text(
-            'Votre premier Bilan AutoClair 360 est offert. '
+            'Votre premier Bilan RoadMap Auto 360 est offert. '
             'Un seul crédit gratuit sera ajouté à votre compte puis utilisé '
             'uniquement si un nouveau bilan doit réellement être généré.',
           ),
@@ -117,7 +117,7 @@ class _Vehicle360PageState extends State<Vehicle360Page> {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Découvrir les offres AutoClair'),
+        title: const Text('Découvrir les offres RoadMap Auto'),
         content: const Text(
           'Votre essai gratuit est utilisé. Vous pourrez choisir '
           'un abonnement annuel ou un Bilan 360 à l’unité, '
@@ -163,7 +163,7 @@ class _Vehicle360PageState extends State<Vehicle360Page> {
         builder: (dialogContext) => AlertDialog(
           title: const Text('Actualiser le bilan ?'),
           content: const Text(
-            'AutoClair vérifiera les nouvelles informations du véhicule. '
+            'RoadMap Auto vérifiera les nouvelles informations du véhicule. '
             "Si rien n'a changé, le bilan existant sera réutilisé sans nouvel appel.",
           ),
           actions: [
@@ -194,7 +194,7 @@ class _Vehicle360PageState extends State<Vehicle360Page> {
         _section = Vehicle360Section.report;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Le bilan AutoClair 360 est prêt.')),
+        const SnackBar(content: Text('Le bilan RoadMap Auto 360 est prêt.')),
       );
     } on Vehicle360Exception catch (error) {
       if (!mounted) return;
@@ -233,7 +233,7 @@ class _Vehicle360PageState extends State<Vehicle360Page> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Bilan AutoClair 360'),
+        title: const Text('Bilan RoadMap Auto 360'),
         actions: [
           IconButton(
             onPressed: _generating ? null : () => context.push(
@@ -257,7 +257,7 @@ class _Vehicle360PageState extends State<Vehicle360Page> {
     if (_loading && _precheck == null) {
       return const _LoadingView(
         title: 'Préparation du bilan',
-        message: 'AutoClair rassemble les informations du véhicule.',
+        message: 'RoadMap Auto rassemble les informations du véhicule.',
       );
     }
 
@@ -265,7 +265,7 @@ class _Vehicle360PageState extends State<Vehicle360Page> {
       return const _LoadingView(
         title: 'Analyse professionnelle en cours',
         message:
-            'AutoClair vérifie le carnet, les échéances, les documents, '
+            'RoadMap Auto vérifie le carnet, les échéances, les documents, '
             "l’usage et les données de vente. Cette étape peut durer une minute.",
       );
     }
@@ -423,12 +423,6 @@ class _PrecheckView extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 18),
-        _AvailableDataCard(quality: quality),
-        const SizedBox(height: 18),
-        _MarketAvailabilityCard(marketData: precheck.marketData),
-        const SizedBox(height: 18),
-        const _WhatYouGetCard(),
-        const SizedBox(height: 22),
         FilledButton.icon(
           onPressed: quality.canGenerate ? onGenerate : null,
           icon: const Icon(Icons.auto_awesome_outlined),
@@ -436,18 +430,32 @@ class _PrecheckView extends StatelessWidget {
             !quality.canGenerate
                 ? 'Compléter le véhicule avant le bilan'
                 : access.entitled
-                ? 'Lancer le bilan Premium'
+                ? 'Lancer mon bilan'
                 : access.creditBalance > 0
                 ? 'Utiliser 1 crédit de bilan'
                 : access.trialAvailable
                 ? 'Essayer gratuitement'
-                : 'Voir les options Premium',
+                : 'Voir mes options',
           ),
+        ),
+        const SizedBox(height: 12),
+        ExpansionTile(
+          title: const Text('Ce que contient le bilan'),
+          children: [
+        const SizedBox(height: 18),
+        _AvailableDataCard(quality: quality),
+        const SizedBox(height: 18),
+        _MarketAvailabilityCard(marketData: precheck.marketData),
+        const SizedBox(height: 18),
+        const _WhatYouGetCard(),
+        const SizedBox(height: 22),
+
+          ],
         ),
         const SizedBox(height: 12),
         Text(
           'Le bilan est généré avec l’aide de l’IA à partir des seules '
-          'informations AutoClair. Il ne remplace pas un diagnostic mécanique.',
+          'informations RoadMap Auto. Il ne remplace pas un diagnostic mécanique.',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.bodySmall,
         ),
@@ -483,15 +491,14 @@ class _PremiumHero extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           Text(
-            'Comprendre, anticiper et décider',
+            'Mon Bilan 360',
             style: Theme.of(
               context,
             ).textTheme.headlineMedium?.copyWith(color: Colors.white),
           ),
           const SizedBox(height: 10),
           Text(
-            'AutoClair analyse le suivi réel du véhicule, les entretiens, '
-            'les échéances, l’usage, le budget et la pertinence d’une vente.',
+            'Entretien, dépenses et prochaines étapes.',
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.84),
               height: 1.45,
@@ -1320,7 +1327,7 @@ class _SaleSection extends StatelessWidget {
             icon: Icons.query_stats_outlined,
             title: 'Courbe de valeur en attente',
             message:
-                'AutoClair n’affiche aucun prix approximatif. La valeur et la '
+                'RoadMap Auto n’affiche aucun prix approximatif. La valeur et la '
                 'projection seront activées uniquement avec une source professionnelle.',
             color: AppColors.info,
             background: AppColors.infoSoft,
@@ -1440,7 +1447,7 @@ class _SaleRecommendationCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Recommandation AutoClair',
+                      'Recommandation RoadMap Auto',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                     const SizedBox(height: 2),
@@ -1705,7 +1712,7 @@ class _SourcesSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Méthode AutoClair',
+                'Méthode RoadMap Auto',
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 10),
