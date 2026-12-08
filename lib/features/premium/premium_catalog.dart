@@ -1,4 +1,4 @@
-/// Catalogue de référence de la commercialisation AutoClair V1.
+/// Catalogue de référence de la commercialisation RoadMap Auto V1.
 ///
 /// Tarifs et volumes provisoires en test fermé. Valider les autres coûts
 /// fournisseurs, les prix du Play Store et la marge avant activation.
@@ -53,8 +53,8 @@ class PremiumCatalog {
   const PremiumCatalog._();
 
   static const entitlementId = 'premium';
-  static const freeTitle = 'AutoClair Gratuit';
-  static const premiumTitle = 'AutoClair Premium';
+  static const freeTitle = 'RoadMap Auto';
+  static const premiumTitle = 'RoadMap Auto Plus';
 
   // Prix cible validé dans la feuille de route du 19/10/2026.
   // Le montant définitif présenté et encaissé est toujours celui du Store.
@@ -99,7 +99,7 @@ class PremiumCatalog {
       code: 'vehicle360_single',
       name: 'Bilan 360 à l’unité',
       type: CommercialProductType.vehicle360,
-      description: 'Un nouveau Bilan AutoClair 360 sans abonnement.',
+      description: 'Un nouveau Bilan RoadMap Auto 360 sans abonnement.',
       quantity: 1,
       priceCentsTtc: 499,
     ),
@@ -109,7 +109,7 @@ class PremiumCatalog {
     'Gérer vos véhicules, votre carnet et vos rappels',
     'Consulter vos documents et résultats déjà acquis',
     '1 première analyse documentaire offerte',
-    '1 premier Bilan AutoClair 360 offert',
+    '1 premier Bilan RoadMap Auto 360 offert',
   ];
 
   static const premiumBenefits = <String>[
@@ -135,7 +135,7 @@ class PremiumCatalog {
       subscription: '20 nouvelles analyses par an',
       singlePurchase: 'Débit de 1 unité documentaire par nouvelle analyse',
       requiresServerMetering: true),
-    CommercialFeatureRule(code: 'vehicle360', name: 'Bilan AutoClair 360',
+    CommercialFeatureRule(code: 'vehicle360', name: 'Bilan RoadMap Auto 360',
       free: '1 Bilan offert par compte',
       subscription: '5 nouveaux Bilans par an',
       singlePurchase: 'Débit de 1 unité Bilan 360 par nouveau résultat',

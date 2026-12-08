@@ -6,7 +6,7 @@ void main() {
     expect(PremiumCatalog.entitlementId, 'premium');
     expect(PremiumCatalog.annualPriceCentsTtc, 2999);
     expect(PremiumCatalog.annualLabel, 'Annuel');
-    expect(PremiumCatalog.freeBenefits, contains('1 premier Bilan AutoClair 360 offert'));
+    expect(PremiumCatalog.freeBenefits, contains('1 premier Bilan RoadMap Auto 360 offert'));
     expect(PremiumCatalog.premiumBenefits.join(' '), isNot(contains('sans crédit')));
     expect(PremiumCatalog.checkoutEnabled, isFalse);
   });

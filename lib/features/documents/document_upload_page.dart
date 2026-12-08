@@ -192,7 +192,7 @@ class _DocumentUploadPageState extends State<DocumentUploadPage> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Analyse par intelligence artificielle'),
         content: const Text(
-          'Pour analyser ce document, AutoClair transmet son contenu '
+          'Pour analyser ce document, RoadMap Auto transmet son contenu '
           'au prestataire d’intelligence artificielle OpenAI. '
           'Il peut contenir des informations personnelles '
           '(nom, adresse, immatriculation, factures). '
@@ -240,7 +240,7 @@ class _DocumentUploadPageState extends State<DocumentUploadPage> {
           setState(() {
             _stage = _AnalysisStage.analyzing;
             _progressMessage =
-                'AutoClair lit le document et prépare votre synthèse…';
+                'RoadMap Auto lit le document et prépare votre synthèse…';
           });
         },
       );
@@ -554,14 +554,14 @@ class _JourneyHeader extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'Ajoutez le document, AutoClair s’occupe du reste',
+            'Ajoutez le document, RoadMap Auto s’occupe du reste',
             style: Theme.of(
               context,
             ).textTheme.titleLarge?.copyWith(color: Colors.white),
           ),
           const SizedBox(height: 7),
           Text(
-            'Scannez ou choisissez un fichier. AutoClair reconnaît autant que '
+            'Scannez ou choisissez un fichier. RoadMap Auto reconnaît autant que '
             'possible son type et vous présente uniquement les points utiles.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Colors.white.withValues(alpha: 0.82),
