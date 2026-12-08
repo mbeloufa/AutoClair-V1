@@ -99,12 +99,6 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _openDocumentUpload() async {
-    if (_primaryVehicle == null) {
-      final changed = await context.push<bool>('/vehicles/new');
-      if (changed == true) await _loadDashboard();
-      return;
-    }
-
     await context.push<void>('/documents/new');
     if (mounted) await _loadDashboard();
   }
@@ -136,24 +130,6 @@ class _HomePageState extends State<HomePage> {
     if (changed == true) await _loadDashboard();
   }
 
-  Future<void> _openEvent() async {
-    final vehicle = _primaryVehicle;
-    if (vehicle == null) {
-      await _openVehicleCare();
-      return;
-    }
-
-    final changed = await context.push<bool>(
-      '/vehicles/${vehicle.id}/care/events/new',
-    );
-    if (changed == true) await _loadDashboard();
-  }
-
-  Future<void> _openOffers() async {
-    await context.push<void>('/offers');
-    if (mounted) await _loadDashboard();
-  }
-
   List<_HomeActionItem> _buildPriorityItems() {
     final vehicle = _primaryVehicle;
     if (vehicle == null) {
@@ -161,7 +137,7 @@ class _HomePageState extends State<HomePage> {
         _HomeActionItem(
           icon: Icons.directions_car_outlined,
           title: 'Ajoutez votre premier véhicule',
-          subtitle: 'AutoClair pourra ensuite organiser votre suivi.',
+          subtitle: 'Créez votre carnet.',
           priority: _HomeActionPriority.info,
           onTap: () => _openVehicleCare(),
         ),
@@ -193,7 +169,7 @@ class _HomePageState extends State<HomePage> {
             title: overdue == 1
                 ? 'Un entretien semble en retard'
                 : '$overdue entretiens semblent en retard',
-            subtitle: 'Consultez la timeline et confirmez ce qui a été fait.',
+            subtitle: 'Vérifiez votre carnet.',
             priority: _HomeActionPriority.urgent,
             onTap: () => _openVehicleCare(section: 'maintenance'),
           ),
@@ -208,7 +184,7 @@ class _HomePageState extends State<HomePage> {
                 ? 'Un rappel constructeur est programmé'
                 : '$recalls rappels constructeur sont programmés',
             subtitle:
-                'Retrouvez les informations de l’intervention dans votre suivi.',
+                'Voir l’intervention.',
             priority: _HomeActionPriority.urgent,
             onTap: () => _openVehicleCare(section: 'alerts'),
           ),
@@ -223,7 +199,7 @@ class _HomePageState extends State<HomePage> {
             title: count == 1
                 ? 'Une information de document à confirmer'
                 : '$count informations de documents à confirmer',
-            subtitle: 'Validez uniquement les éléments utiles au carnet.',
+            subtitle: 'Vérifiez les opérations.',
             priority: _HomeActionPriority.info,
             onTap: () => _openVehicleCare(section: 'overview'),
           ),
@@ -238,7 +214,7 @@ class _HomePageState extends State<HomePage> {
                 ? 'Un entretien approche'
                 : '$dueSoon entretiens approchent',
             subtitle:
-                'Anticipez la prochaine opération sans attendre une panne.',
+                'Voir le prochain entretien.',
             priority: _HomeActionPriority.warning,
             onTap: () => _openVehicleCare(section: 'maintenance'),
           ),
@@ -252,7 +228,7 @@ class _HomePageState extends State<HomePage> {
           icon: Icons.speed_outlined,
           title: 'Renseignez le kilométrage actuel',
           subtitle:
-              'Il rend les échéances d’entretien beaucoup plus pertinentes.',
+              'Pour actualiser vos entretiens.',
           priority: _HomeActionPriority.info,
           onTap: _openMileage,
         ),
@@ -269,14 +245,14 @@ class _HomePageState extends State<HomePage> {
           title: failedDocuments == 1
               ? 'Une analyse doit être relancée'
               : '$failedDocuments analyses doivent être relancées',
-          subtitle: 'Retrouvez-les dans vos documents.',
+          subtitle: 'Voir mes documents.',
           priority: _HomeActionPriority.warning,
           onTap: () => context.go('/history'),
         ),
       );
     }
 
-    return items.take(3).toList(growable: false);
+    return items;
   }
 
   String? _nextVehicleAction(Vehicle vehicle) {
@@ -315,180 +291,75 @@ class _HomePageState extends State<HomePage> {
       appBar: AppBar(
         title: const AppLogo(compact: true),
         backgroundColor: Colors.transparent,
-        actions: [
-          IconButton(
-            onPressed: _loading ? null : _loadDashboard,
-            icon: const Icon(Icons.refresh_rounded),
-            tooltip: 'Actualiser',
-          ),
-          const SizedBox(width: 8),
-        ],
+        actions: const [AccountShortcut(), SizedBox(width: 4)],
       ),
       body: RefreshIndicator(
         onRefresh: _loadDashboard,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
           children: [
             Text(
               firstName == null ? 'Bienvenue' : 'Bonjour $firstName',
               style: Theme.of(context).textTheme.headlineMedium,
             ),
-            const SizedBox(height: 6),
-            Text(
-              'De quoi avez-vous besoin aujourd’hui ?',
-              style: Theme.of(
-                context,
-              ).textTheme.bodyLarge?.copyWith(color: AppColors.textMuted),
-            ),
-            const SizedBox(height: 16),
-            _ActionCenterBanner(onTap: () => context.push<void>('/actions')),
-            const SizedBox(height: 20),
+            const SizedBox(height: 14),
             if (_loading && vehicle == null)
-              const _LoadingCard(height: 132)
-            else if (priorityItems.isNotEmpty)
-              _PriorityPanel(items: priorityItems)
+              const _LoadingCard(height: 120)
             else if (vehicle != null)
-              const _UpToDateLine(),
-            if (_dashboardError != null) ...[
-              const SizedBox(height: 12),
-              _DashboardWarning(
-                message: _dashboardError!,
-                onRetry: _loadDashboard,
-              ),
-            ],
-            const SizedBox(height: 24),
-            _SectionHeading(
-              title: 'Mon véhicule',
-              actionLabel: _vehicles.length > 1
-                  ? 'Voir les véhicules'
-                  : 'Gérer',
-              onAction: () => context.go('/vehicles'),
-            ),
-            const SizedBox(height: 11),
-            if (_loading && vehicle == null)
-              const _LoadingCard(height: 145)
-            else if (vehicle == null)
-              _EmptyVehicleCard(onTap: () => _openVehicleCare())
-            else
               _PrimaryVehicleCard(
                 vehicle: vehicle,
-                health: _primaryCare?.dashboard.health,
+                health: _dashboardError == null ? _primaryCare?.dashboard.health : null,
                 nextAction: _nextVehicleAction(vehicle),
                 onTap: () => _openVehicleCare(),
-              ),
-            const SizedBox(height: 26),
-            Text(
-              'Vos raccourcis',
-              style: Theme.of(context).textTheme.titleLarge,
+              )
+            else if (_dashboardError == null)
+              _EmptyVehicleCard(onTap: () => _openVehicleCare()),
+            if (_dashboardError != null) ...[
+              const SizedBox(height: 12),
+              _DashboardWarning(message: _dashboardError!, onRetry: _loadDashboard),
+            ],
+            if (vehicle != null && priorityItems.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              _PriorityPanel(items: priorityItems),
+            ] else if (vehicle != null && _primaryCare != null &&
+                !_loading && _dashboardError == null) ...[
+              const SizedBox(height: 12),
+              const _UpToDateLine(),
+            ],
+            const SizedBox(height: 18),
+            FilledButton.icon(
+              key: const ValueKey('roadmap-home-analyze'),
+              onPressed: _openDocumentUpload,
+              icon: const Icon(Icons.document_scanner_outlined),
+              label: const Text('Analyser un document'),
             ),
             const SizedBox(height: 12),
-            _SmartTripHomeCard(onTap: () => context.push<void>('/smart-trip')),
-            const SizedBox(height: 18),
-            _EmergencyAssistanceHomeCard(
-              onTap: () => context.push<void>('/emergency-assistance'),
-            ),
-            const SizedBox(height: 18),
-            _LegalSupportHomeCard(
-              onTap: () => context.push<void>('/legal-support'),
-            ),
-            const SizedBox(height: 18),
-            _HomeMenuGrid(
-              hasVehicle: vehicle != null,
-              documentCount: _documents.length,
-              onVehicles: () => context.go('/vehicles'),
+            RoadmapHomeLinks(
+              onGarage: () => context.go('/vehicles'),
               onNearby: () => context.go('/nearby'),
-              onAnalyze: _openDocumentUpload,
-              onDocuments: () => context.go('/history'),
+              onOffers: () => context.go('/bons-plans'),
+              onPurchase: () => context.push<void>('/used-purchase'),
+              onSale: () => context.push<void>('/sale-preparation'),
             ),
-            if (vehicle != null) ...[
-              const SizedBox(height: 26),
-              Text(
-                'Actions rapides',
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-              const SizedBox(height: 12),
-              _QuickVehicleActions(
-                onEvent: _openEvent,
-                onMileage: _openMileage,
-                onOffers: _openOffers,
-              ),
-            ],
+            const SizedBox(height: 12),
+            ExpansionTile(
+              key: const ValueKey('roadmap-more-services'),
+              tilePadding: const EdgeInsets.symmetric(horizontal: 8),
+              title: const Text('Autres services'),
+              children: [
+                _SmartTripHomeCard(onTap: () => context.push<void>('/smart-trip')),
+                const SizedBox(height: 10),
+                _EmergencyAssistanceHomeCard(onTap: () => context.push<void>('/emergency-assistance')),
+                const SizedBox(height: 10),
+                _LegalSupportHomeCard(onTap: () => context.push<void>('/legal-support')),
+                const SizedBox(height: 10),
+              ],
+            ),
           ],
         ),
       ),
       bottomNavigationBar: const AppBottomNav(currentIndex: 0),
-    );
-  }
-}
-
-class _ActionCenterBanner extends StatelessWidget {
-  const _ActionCenterBanner({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      key: const ValueKey('home-action-center-banner'),
-      color: AppColors.primaryDark,
-      borderRadius: BorderRadius.circular(24),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: const Icon(
-                  Icons.auto_awesome_rounded,
-                  color: Colors.white,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'Votre copilote AutoClair',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.titleLarge?.copyWith(color: Colors.white),
-                    ),
-                    const SizedBox(height: 5),
-                    Text(
-                      'Entretien, documents, services autour de vous, achat ou vente : choisissez votre besoin et AutoClair vous guide.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: Colors.white.withValues(alpha: 0.82),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'Choisir mon besoin',
-                      style: Theme.of(
-                        context,
-                      ).textTheme.labelLarge?.copyWith(color: Colors.white),
-                    ),
-                  ],
-                ),
-              ),
-              const Padding(
-                padding: EdgeInsets.only(top: 12),
-                child: Icon(Icons.chevron_right_rounded, color: Colors.white),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
@@ -833,7 +704,7 @@ class _EmptyVehicleCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Une seule saisie pour organiser le carnet et les documents.',
+                      'Créez votre carnet.',
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
                   ],
@@ -997,271 +868,42 @@ class _LegalSupportHomeCard extends StatelessWidget {
   }
 }
 
-class _HomeMenuGrid extends StatelessWidget {
-  const _HomeMenuGrid({
-    required this.hasVehicle,
-    required this.documentCount,
-    required this.onVehicles,
-    required this.onNearby,
-    required this.onAnalyze,
-    required this.onDocuments,
+class RoadmapHomeLinks extends StatelessWidget {
+  const RoadmapHomeLinks({
+    required this.onGarage, required this.onNearby, required this.onOffers,
+    required this.onPurchase, required this.onSale, super.key,
   });
-
-  final bool hasVehicle;
-  final int documentCount;
-  final VoidCallback onVehicles;
-  final VoidCallback onNearby;
-  final VoidCallback onAnalyze;
-  final VoidCallback onDocuments;
+  final VoidCallback onGarage, onNearby, onOffers, onPurchase, onSale;
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final tileWidth = (constraints.maxWidth - 12) / 2;
-        return Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            _HomeMenuTile(
-              width: tileWidth,
-              icon: Icons.directions_car_outlined,
-              title: 'Mes véhicules',
-              subtitle: 'Suivi et entretien',
-              foreground: AppColors.primary,
-              background: AppColors.softPrimary,
-              onTap: onVehicles,
-            ),
-            _HomeMenuTile(
-              width: tileWidth,
-              icon: Icons.near_me_outlined,
-              title: 'Autour de moi',
-              subtitle: 'Stations, bornes et parking',
-              foreground: AppColors.success,
-              background: AppColors.successSoft,
-              onTap: onNearby,
-            ),
-            _HomeMenuTile(
-              width: tileWidth,
-              icon: Icons.document_scanner_outlined,
-              title: hasVehicle ? 'Analyser un document' : 'Démarrer mon suivi',
-              subtitle: hasVehicle
-                  ? 'Facture, devis ou contrôle'
-                  : 'Ajoutez d’abord votre véhicule',
-              foreground: AppColors.info,
-              background: AppColors.infoSoft,
-              onTap: onAnalyze,
-            ),
-            _HomeMenuTile(
-              width: tileWidth,
-              icon: Icons.folder_copy_outlined,
-              title: 'Mes documents',
-              subtitle: documentCount == 0
-                  ? 'Tous vos documents'
-                  : '$documentCount document${documentCount > 1 ? 's' : ''} suivi${documentCount > 1 ? 's' : ''}',
-              foreground: AppColors.warning,
-              background: AppColors.warningSoft,
-              onTap: onDocuments,
-            ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _HomeMenuTile extends StatelessWidget {
-  const _HomeMenuTile({
-    required this.width,
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.foreground,
-    required this.background,
-    required this.onTap,
-  });
-
-  final double width;
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Color foreground;
-  final Color background;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: width,
-      height: 188,
-      child: Material(
-        color: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(21),
-          side: const BorderSide(color: AppColors.border),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(21),
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: background,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(icon, color: foreground, size: 24),
-                ),
-                const Spacer(),
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  subtitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-              ],
-            ),
-          ),
-        ),
+    final actions = <(IconData, String, VoidCallback)>[
+      (Icons.directions_car_outlined, 'Mon garage', onGarage),
+      (Icons.near_me_outlined, 'Autour de moi', onNearby),
+      (Icons.local_offer_outlined, 'Bons plans', onOffers),
+      (Icons.search_outlined, 'Acheter une voiture', onPurchase),
+      (Icons.sell_outlined, 'Vendre ma voiture', onSale),
+    ];
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: const BorderSide(color: AppColors.border),
       ),
-    );
-  }
-}
-
-class _QuickVehicleActions extends StatelessWidget {
-  const _QuickVehicleActions({
-    required this.onEvent,
-    required this.onMileage,
-    required this.onOffers,
-  });
-
-  final VoidCallback onEvent;
-  final VoidCallback onMileage;
-  final VoidCallback onOffers;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final twoColumns = constraints.maxWidth >= 420;
-        final width = twoColumns
-            ? (constraints.maxWidth - 12) / 2
-            : constraints.maxWidth;
-
-        return Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            SizedBox(
-              width: width,
-              child: _CompactAction(
-                icon: Icons.add_task_outlined,
-                label: 'Ajouter au carnet',
-                onTap: onEvent,
-              ),
+      child: Column(
+        children: [
+          for (var i = 0; i < actions.length; i++) ...[
+            ListTile(
+              key: ValueKey('roadmap-home-link-$i'),
+              leading: Icon(actions[i].$1, color: AppColors.primary),
+              title: Text(actions[i].$2),
+              trailing: const Icon(Icons.chevron_right, size: 20),
+              onTap: actions[i].$3,
             ),
-            SizedBox(
-              width: width,
-              child: _CompactAction(
-                icon: Icons.speed_outlined,
-                label: 'Kilométrage',
-                onTap: onMileage,
-              ),
-            ),
-            SizedBox(
-              width: width,
-              child: _CompactAction(
-                icon: Icons.local_offer_outlined,
-                label: "Offres d'achat",
-                onTap: onOffers,
-              ),
-            ),
+            if (i < actions.length - 1) const Divider(indent: 56),
           ],
-        );
-      },
-    );
-  }
-}
-
-class _CompactAction extends StatelessWidget {
-  const _CompactAction({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 82,
-      child: Material(
-        color: AppColors.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: const BorderSide(color: AppColors.border),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            child: Row(
-              children: [
-                Icon(icon, color: AppColors.primary),
-                const SizedBox(width: 9),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        ],
       ),
-    );
-  }
-}
-
-class _SectionHeading extends StatelessWidget {
-  const _SectionHeading({
-    required this.title,
-    required this.actionLabel,
-    required this.onAction,
-  });
-
-  final String title;
-  final String actionLabel;
-  final VoidCallback onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: Text(title, style: Theme.of(context).textTheme.titleLarge),
-        ),
-        TextButton(onPressed: onAction, child: Text(actionLabel)),
-      ],
     );
   }
 }

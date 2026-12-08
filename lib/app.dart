@@ -92,7 +92,7 @@ class _AutoClairAppState extends State<AutoClairApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp.router(
-      title: 'AutoClair',
+      title: 'RoadMap Auto',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       locale: const Locale('fr', 'FR'),

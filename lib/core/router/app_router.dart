@@ -16,6 +16,7 @@ import '../../features/support/feedback_page.dart';
 import '../../features/home/action_center_page.dart';
 import '../../features/home/history_page.dart';
 import '../../features/home/home_page.dart';
+import '../../features/home/offers_hub_page.dart';
 import '../../features/home/nearby_page.dart';
 import '../../features/smart_trip/smart_trip_page.dart';
 import '../../features/legal_support/legal_support_page.dart';
@@ -169,6 +170,8 @@ GoRouter createAppRouter(AppController controller) {
         path: '/premium',
         builder: (context, state) => const PremiumPage(),
       ),
+      GoRoute(path: '/bons-plans', builder: (context, state) => const OffersHubPage()),
+      GoRoute(path: '/bons-plans/vehicule', builder: (context, state) => const CommercialOffersPage()),
       GoRoute(
         path: '/offers',
         builder: (context, state) => const PurchaseOfferSearchPage(),
@@ -405,7 +408,7 @@ GoRouter createAppRouter(AppController controller) {
                   message:
                       'Revenez dans AutoClair pour continuer sans perdre votre suivi.',
                   tone: AppStateTone.warning,
-                  primaryActionLabel: 'Revenir à AutoClair',
+                  primaryActionLabel: 'Revenir à RoadMap Auto',
                   onPrimaryAction: () => context.go('/start'),
                 ),
               ),
