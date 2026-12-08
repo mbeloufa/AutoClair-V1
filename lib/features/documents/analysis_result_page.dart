@@ -122,7 +122,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Résultat de l’analyse'),
+        title: const Text('Mon analyse'),
         actions: [
           IconButton(
             onPressed: _loading ? null : _load,
@@ -196,6 +196,11 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
               onRetry: _syncCarnet,
             ),
           ],
+          const SizedBox(height: 12),
+          ExpansionTile(
+            key: const ValueKey('roadmap-analysis-details'),
+            title: const Text('Détails et conseils'),
+            children: [
           if (!result.isContractDocument) ...[
             const SizedBox(height: 14),
             _UsefulDetailsCard(result: result, operation: operation),
@@ -210,6 +215,9 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
             const SizedBox(height: 14),
             _OptionalAdviceCard(result: result),
           ],
+
+            ],
+          ),
           const SizedBox(height: 20),
           OutlinedButton.icon(
             onPressed: () => context.go('/history'),
@@ -218,7 +226,7 @@ class _AnalysisResultPageState extends State<AnalysisResultPage> {
           ),
           const SizedBox(height: 8),
           Text(
-            'AutoClair utilise uniquement les informations utiles à l’analyse. '
+            'RoadMap Auto utilise uniquement les informations utiles à l’analyse. '
             'Le nom et les coordonnées du particulier ne sont pas affichés.',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall,
@@ -362,7 +370,7 @@ class _CarnetOperationCard extends StatelessWidget {
       return const _SimpleCard(
         icon: Icons.sync_rounded,
         title: 'Mise à jour du carnet…',
-        message: 'AutoClair vérifie le véhicule et l’opération.',
+        message: 'RoadMap Auto vérifie le véhicule et l’opération.',
         child: LinearProgressIndicator(),
       );
     }

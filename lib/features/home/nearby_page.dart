@@ -14,8 +14,6 @@ class NearbyPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 32),
         children: [
-          const _NearbyIntro(),
-          const SizedBox(height: 22),
           Text(
             'Que recherchez-vous ?',
             style: Theme.of(context).textTheme.titleLarge,
@@ -25,8 +23,7 @@ class NearbyPage extends StatelessWidget {
             icon: Icons.local_gas_station_rounded,
             title: 'Une station-service',
             description:
-                'Choisissez ensuite la zone et comparez les prix des carburants.',
-            actionLabel: 'Comparer les carburants',
+                'Prix des carburants',
             foreground: AppColors.success,
             background: AppColors.successSoft,
             onTap: () => context.push<void>('/fuel-prices'),
@@ -36,8 +33,7 @@ class NearbyPage extends StatelessWidget {
             icon: Icons.ev_station_rounded,
             title: 'Une borne de recharge',
             description:
-                'Choisissez ensuite la zone, les connecteurs et la puissance.',
-            actionLabel: 'Trouver une borne',
+                'Connecteurs et puissance',
             foreground: AppColors.accent,
             background: AppColors.softPrimary,
             onTap: () => context.push<void>('/charging-prices'),
@@ -45,10 +41,9 @@ class NearbyPage extends StatelessWidget {
           const SizedBox(height: 12),
           _NearbyServiceCard(
             icon: Icons.local_parking_rounded,
-            title: 'Un parking ou une place de stationnement',
+            title: 'Un parking',
             description:
-                'Choisissez ensuite la zone pour afficher les stationnements proches.',
-            actionLabel: 'Trouver un stationnement',
+                'Places et tarifs',
             foreground: AppColors.warning,
             background: AppColors.warningSoft,
             onTap: () => context.push<void>('/parking'),
@@ -58,8 +53,7 @@ class NearbyPage extends StatelessWidget {
             icon: Icons.fact_check_outlined,
             title: 'Un contrôle technique',
             description:
-                'Choisissez ensuite la zone et comparez les centres disponibles.',
-            actionLabel: 'Comparer les centres',
+                'Centres et tarifs',
             foreground: AppColors.info,
             background: AppColors.infoSoft,
             onTap: () => context.push<void>('/technical-controls'),
@@ -73,70 +67,11 @@ class NearbyPage extends StatelessWidget {
   }
 }
 
-class _NearbyIntro extends StatelessWidget {
-  const _NearbyIntro();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.primaryDark, AppColors.primary],
-        ),
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 54,
-            height: 54,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(17),
-            ),
-            child: const Icon(
-              Icons.near_me_outlined,
-              color: Colors.white,
-              size: 29,
-            ),
-          ),
-          const SizedBox(width: 15),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Trouvez le bon service au bon endroit',
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleLarge?.copyWith(color: Colors.white),
-                ),
-                const SizedBox(height: 7),
-                Text(
-                  'Choisissez d’abord ce que vous cherchez. La zone se règle ensuite directement dans la recherche.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.82),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _NearbyServiceCard extends StatelessWidget {
   const _NearbyServiceCard({
     required this.icon,
     required this.title,
     required this.description,
-    required this.actionLabel,
     required this.foreground,
     required this.background,
     required this.onTap,
@@ -145,7 +80,6 @@ class _NearbyServiceCard extends StatelessWidget {
   final IconData icon;
   final String title;
   final String description;
-  final String actionLabel;
   final Color foreground;
   final Color background;
   final VoidCallback onTap;
@@ -185,15 +119,7 @@ class _NearbyServiceCard extends StatelessWidget {
                       description,
                       style: Theme.of(context).textTheme.bodySmall,
                     ),
-                    const SizedBox(height: 9),
-                    Text(
-                      actionLabel,
-                      style: TextStyle(
-                        color: foreground,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                      ),
-                    ),
+
                   ],
                 ),
               ),
@@ -226,7 +152,7 @@ class _LocationPrivacyNote extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Dans chaque service, vous pourrez utiliser votre position ou saisir une ville, un code postal ou une adresse.',
+              'Utilisez votre position ou choisissez un lieu.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),

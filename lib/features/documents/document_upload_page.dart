@@ -173,7 +173,7 @@ class _DocumentUploadPageState extends State<DocumentUploadPage> {
   }
 
   Future<void> _startAnalysis() async {
-    if (_processing) return;
+    if (_processing || _pickingFile || _scanningDocument) return;
 
     if (!_documentAlreadyUploaded) {
       if (!_formKey.currentState!.validate()) return;
@@ -377,8 +377,26 @@ class _DocumentUploadPageState extends State<DocumentUploadPage> {
             ),
             const SizedBox(height: 18),
           ],
+          if (_selectedFile == null)
+            _DocumentSourcePicker(
+              scannerAvailable: _scannerService.isAvailable,
+              pickingFile: _pickingFile,
+              scanningDocument: _scanningDocument,
+              onScan: _scanDocument,
+              onBrowse: _pickFile,
+            )
+          else
+            DocumentFilePreview(
+              file: _selectedFile!,
+              onReplace: _documentAlreadyUploaded ? null : _pickFile,
+              onRemove: _documentAlreadyUploaded
+                  ? null
+                  : () => setState(() => _selectedFile = null),
+            ),
+
+          const SizedBox(height: 18),
           Text(
-            '1. Informations du document',
+            'Véhicule concerné',
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: 12),
@@ -391,8 +409,14 @@ class _DocumentUploadPageState extends State<DocumentUploadPage> {
             },
           ),
           const SizedBox(height: 14),
+          ExpansionTile(
+            key: const ValueKey('roadmap-document-options'),
+            title: const Text('Préciser le document (facultatif)'),
+            maintainState: true,
+            children: [
           DropdownButtonFormField<String>(
             initialValue: _documentType,
+            isExpanded: true,
             decoration: const InputDecoration(
               labelText: 'Type de document (facultatif)',
               helperText:
@@ -407,11 +431,12 @@ class _DocumentUploadPageState extends State<DocumentUploadPage> {
                       children: [
                         Icon(definition.icon, size: 20),
                         const SizedBox(width: 10),
-                        Text(
+                        Expanded(child: Text(
                           definition.value == 'other'
                               ? 'Détection automatique'
                               : definition.label,
-                        ),
+                          overflow: TextOverflow.ellipsis,
+                        )),
                       ],
                     ),
                   ),
@@ -439,33 +464,9 @@ class _DocumentUploadPageState extends State<DocumentUploadPage> {
               alignLabelWithHint: true,
             ),
           ),
-          const SizedBox(height: 22),
-          Text(
-            '2. Prévisualisation',
-            style: Theme.of(context).textTheme.titleLarge,
+
+            ],
           ),
-          const SizedBox(height: 7),
-          Text(
-            'Vérifiez le document avant de lancer son analyse.',
-            style: Theme.of(context).textTheme.bodyMedium,
-          ),
-          const SizedBox(height: 14),
-          if (_selectedFile == null)
-            _DocumentSourcePicker(
-              scannerAvailable: _scannerService.isAvailable,
-              pickingFile: _pickingFile,
-              scanningDocument: _scanningDocument,
-              onScan: _scanDocument,
-              onBrowse: _pickFile,
-            )
-          else
-            DocumentFilePreview(
-              file: _selectedFile!,
-              onReplace: _documentAlreadyUploaded ? null : _pickFile,
-              onRemove: _documentAlreadyUploaded
-                  ? null
-                  : () => setState(() => _selectedFile = null),
-            ),
           const SizedBox(height: 18),
           const _SecurityNotice(),
           const SizedBox(height: 24),
@@ -479,7 +480,7 @@ class _DocumentUploadPageState extends State<DocumentUploadPage> {
             label: Text(
               _stage == _AnalysisStage.failed
                   ? 'Relancer l’analyse'
-                  : 'Lancer l’analyse',
+                  : 'Analyser mon document',
             ),
           ),
           if (_documentAlreadyUploaded) ...[
@@ -554,15 +555,14 @@ class _JourneyHeader extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'Ajoutez le document, RoadMap Auto s’occupe du reste',
+            'Votre document',
             style: Theme.of(
               context,
             ).textTheme.titleLarge?.copyWith(color: Colors.white),
           ),
           const SizedBox(height: 7),
           Text(
-            'Scannez ou choisissez un fichier. RoadMap Auto reconnaît autant que '
-            'possible son type et vous présente uniquement les points utiles.',
+            'Prenez une photo ou importez un fichier.',
             style: Theme.of(context).textTheme.bodyMedium?.copyWith(
               color: Colors.white.withValues(alpha: 0.82),
             ),
@@ -648,7 +648,7 @@ class _DocumentSourcePicker extends StatelessWidget {
               label: Text(
                 scanningDocument
                     ? 'Préparation du scanner…'
-                    : "Scanner avec l’appareil photo",
+                    : "Scanner le document",
               ),
             ),
             const SizedBox(height: 12),
@@ -678,7 +678,7 @@ class _DocumentSourcePicker extends StatelessWidget {
             label: Text(
               pickingFile
                   ? 'Ouverture des fichiers…'
-                  : 'Choisir un fichier existant',
+                  : 'Importer un fichier',
             ),
           ),
           if (scannerAvailable) ...[

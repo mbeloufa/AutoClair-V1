@@ -311,7 +311,7 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Offres après-vente'),
+        title: const Text('Bons plans pour ma voiture'),
         actions: [
           IconButton(
             onPressed: _loading || _actionInProgress ? null : _load,
@@ -384,9 +384,7 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
           _OffersHero(vehicle: vehicle, scope: _scope, offers: scopeOffers),
           const SizedBox(height: 16),
           _ScopeSelector(currentVehicleCount: bundle.currentVehicleCount),
-          const SizedBox(height: 14),
-          _GoodSensePanel(scope: _scope),
-          const SizedBox(height: 18),
+          const SizedBox(height: 12),
           _ViewSelector(
             selected: _view,
             showRelevant: _scope == _OfferScope.currentVehicle,
@@ -605,42 +603,9 @@ class _ScopeSelector extends StatelessWidget {
         avatar: const Icon(Icons.build_circle_outlined, size: 18),
         label: Text(
           currentVehicleCount == 1
-              ? 'Après-vente · 1 offre'
-              : 'Après-vente · $currentVehicleCount offres',
+              ? '1 offre'
+              : '$currentVehicleCount offres',
         ),
-      ),
-    );
-  }
-}
-
-class _GoodSensePanel extends StatelessWidget {
-  const _GoodSensePanel({required this.scope});
-
-  final _OfferScope scope;
-
-  @override
-  Widget build(BuildContext context) {
-    final isPurchase = scope == _OfferScope.purchase;
-
-    return Container(
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: AppColors.successSoft,
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.lightbulb_outline_rounded, color: AppColors.success),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              isPurchase
-                  ? 'Même modèle identifié. Vérifiez le prix final et les conditions.'
-                  : 'Offres filtrées selon ce véhicule et ses prochaines échéances.',
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -674,7 +639,7 @@ class _ViewSelector extends StatelessWidget {
             selected: selected == _OfferView.relevant,
             onSelected: (_) => onSelected(_OfferView.relevant),
             avatar: const Icon(Icons.bolt_outlined, size: 18),
-            label: Text('Maintenant ($relevantCount)'),
+            label: Text('Pour moi ($relevantCount)'),
           ),
         ChoiceChip(
           selected: selected == _OfferView.all,
@@ -686,7 +651,7 @@ class _ViewSelector extends StatelessWidget {
           selected: selected == _OfferView.saved,
           onSelected: (_) => onSelected(_OfferView.saved),
           avatar: const Icon(Icons.bookmark_outline_rounded, size: 18),
-          label: Text('Gardées ($savedCount)'),
+          label: Text('Favoris ($savedCount)'),
         ),
       ],
     );
@@ -1037,7 +1002,7 @@ class _EmptyOffersState extends StatelessWidget {
             ? purchase
                   ? 'Le moteur ne montre pas une campagne de la même marque '
                         'si le modèle configuré n’est pas clairement identifié.'
-                  : 'AutoClair préfère ne rien afficher plutôt qu’une promotion '
+                  : 'RoadMap Auto préfère ne rien afficher plutôt qu’une promotion '
                         'expirée, ambiguë ou insuffisamment vérifiée.'
             : 'Choisissez une autre catégorie.',
     };
@@ -1122,7 +1087,7 @@ class _DisclaimerPanel extends StatelessWidget {
         border: Border.all(color: AppColors.border),
       ),
       child: Text(
-        'AutoClair n’est ni le vendeur ni l’organisateur de ces offres. '
+        'RoadMap Auto n’est ni le vendeur ni l’organisateur de ces offres. '
         'Le prix total, le premier loyer, la reprise, le kilométrage, '
         'l’éligibilité, la disponibilité et la participation du réseau '
         'doivent être confirmés à la source. Aucun VIN ni numéro '
