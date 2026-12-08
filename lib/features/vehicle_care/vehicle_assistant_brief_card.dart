@@ -34,7 +34,7 @@ class VehicleAssistantBriefCard extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Votre assistant AutoClair',
+                  'À faire',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),

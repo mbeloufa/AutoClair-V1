@@ -17,13 +17,13 @@ class OnboardingPage extends StatefulWidget {
 class _OnboardingPageState extends State<OnboardingPage> {
   bool _isFinishing = false;
 
-  Future<void> _finish() async {
+  Future<void> _finish({bool register = false}) async {
     if (_isFinishing) return;
 
     setState(() => _isFinishing = true);
     await widget.controller.completeOnboarding();
 
-    if (mounted) context.go('/login');
+    if (mounted) context.go(register ? '/register' : '/login');
   }
 
   @override
@@ -49,23 +49,23 @@ class _OnboardingPageState extends State<OnboardingPage> {
                       const Center(child: AppLogo(compact: true)),
                       const SizedBox(height: 24),
                       Text(
-                        'Votre voiture, plus simple à gérer',
+                        'Votre voiture, simplement',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.headlineMedium,
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Comprenez quoi faire, au bon moment, sans jargon.',
+                        'Entretien, documents et bons plans.',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: AppColors.textMuted,
                         ),
                       ),
                       SizedBox(height: compact ? 22 : 30),
-                      const DriverJourney(),
+                      const _WelcomeBenefits(),
                       const SizedBox(height: 26),
                       FilledButton.icon(
-                        onPressed: _isFinishing ? null : _finish,
+                        onPressed: _isFinishing ? null : () => _finish(register: true),
                         icon: _isFinishing
                             ? const SizedBox.square(
                                 dimension: 20,
@@ -76,8 +76,12 @@ class _OnboardingPageState extends State<OnboardingPage> {
                               )
                             : const Icon(Icons.arrow_forward_rounded),
                         label: Text(
-                          _isFinishing ? 'Préparation…' : 'Commencer',
+                          _isFinishing ? 'Préparation…' : 'Créer un compte',
                         ),
+                      ),
+                      TextButton(
+                        onPressed: _isFinishing ? null : () => _finish(),
+                        child: const Text('J’ai déjà un compte'),
                       ),
                       const SizedBox(height: 10),
                       Text(
@@ -95,6 +99,21 @@ class _OnboardingPageState extends State<OnboardingPage> {
       ),
     );
   }
+}
+
+class _WelcomeBenefits extends StatelessWidget {
+  const _WelcomeBenefits();
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Column(children: [
+      for (final item in const [
+        (Icons.directions_car_outlined, 'Suivez votre voiture'),
+        (Icons.document_scanner_outlined, 'Comprenez vos factures et devis'),
+        (Icons.local_offer_outlined, 'Trouvez les bons plans'),
+      ])
+        ListTile(leading: Icon(item.$1, color: AppColors.primary), title: Text(item.$2)),
+    ]),
+  );
 }
 
 class DriverJourney extends StatelessWidget {

@@ -77,8 +77,7 @@ class _RegisterPageState extends State<RegisterPage> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text(
-              'Votre compte a été créé. Consultez votre e-mail '
-              'pour confirmer votre inscription.',
+              'Confirmez votre inscription depuis votre e-mail.',
             ),
           ),
         );
@@ -87,7 +86,7 @@ class _RegisterPageState extends State<RegisterPage> {
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Votre compte a été créé avec succès.')),
+        const SnackBar(content: Text('Compte créé.')),
       );
       context.go('/home');
     } on AuthServiceException catch (error) {
@@ -108,7 +107,7 @@ class _RegisterPageState extends State<RegisterPage> {
     return AuthLayout(
       title: 'Créer mon compte',
       subtitle:
-          'Centralisez votre véhicule, comprenez vos documents et anticipez les prochaines étapes.',
+          'Votre espace personnel.',
       child: Form(
         key: _formKey,
         child: Column(

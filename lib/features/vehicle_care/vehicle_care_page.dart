@@ -312,11 +312,11 @@ class _VehicleCarePageState extends State<VehicleCarePage> {
         _message('Plan d’entretien actualisé avec l’historique du véhicule.');
       } else if (result.success) {
         _message(
-          'Repère AutoClair actualisé. Le plan constructeur exact reste à confirmer.',
+          'Repère RoadMap Auto actualisé. Le plan constructeur exact reste à confirmer.',
         );
       } else {
         _message(
-          'Repère AutoClair actualisé. La recherche constructeur est momentanément indisponible.',
+          'Repère RoadMap Auto actualisé. La recherche constructeur est momentanément indisponible.',
         );
       }
     });
@@ -580,8 +580,9 @@ class _VehicleCarePageState extends State<VehicleCarePage> {
                 const LinearProgressIndicator(minHeight: 2),
               ] else if (_identificationProfile != null) ...[
                 const SizedBox(height: 12),
-                VehicleIdentificationProfileCard(
-                  profile: _identificationProfile!,
+                ExpansionTile(
+                  title: const Text('Caractéristiques de ma voiture'),
+                  children: [VehicleIdentificationProfileCard(profile: _identificationProfile!)],
                 ),
               ],
               const SizedBox(height: 14),
@@ -819,13 +820,13 @@ class VehicleCarePrimaryActions extends StatelessWidget {
             _ActionTile(
               width: width,
               icon: Icons.speed_outlined,
-              label: 'Mettre à jour les km',
+              label: 'Kilométrage',
               onTap: disabled ? null : onMileage,
             ),
             _ActionTile(
               width: width,
               icon: Icons.local_offer_outlined,
-              label: 'Voir les promos',
+              label: 'Bons plans',
               onTap: disabled ? null : onOffers,
             ),
             _ActionTile(
@@ -837,7 +838,7 @@ class VehicleCarePrimaryActions extends StatelessWidget {
             _ActionTile(
               width: width,
               icon: Icons.tire_repair_outlined,
-              label: 'Contrôle pneus IA',
+              label: 'Vérifier mes pneus',
               onTap: disabled ? null : onTireInspection,
             ),
           ],
@@ -983,7 +984,7 @@ class _OverviewSection extends StatelessWidget {
         OutlinedButton.icon(
           onPressed: onOpenVehicle360,
           icon: const Icon(Icons.auto_awesome_outlined),
-          label: const Text('Lancer le Bilan AutoClair 360'),
+          label: const Text('Lancer le Bilan RoadMap Auto 360'),
         ),
         if (offerCount > 0) ...[
           const SizedBox(height: 10),
@@ -1014,7 +1015,7 @@ class _OverviewSection extends StatelessWidget {
           ],
         const SizedBox(height: 18),
         _SectionTitle(
-          title: 'Opérations détectées',
+          title: 'Entretiens à confirmer',
           actionLabel: bundle.completedDocumentCount > 0 ? 'Rechercher' : null,
           onAction: bundle.completedDocumentCount > 0
               ? onExtractSuggestions
@@ -1441,7 +1442,7 @@ class _RecallCard extends StatelessWidget {
           Text(
             scheduled
                 ? 'Une intervention a été indiquée comme programmée pour ce véhicule.'
-                : 'AutoClair a trouvé une campagne qui peut correspondre au modèle. Cela ne confirme pas que ce véhicule est concerné. Vérifiez avec le VIN auprès du constructeur ou de son réseau.',
+                : 'RoadMap Auto a trouvé une campagne qui peut correspondre au modèle. Cela ne confirme pas que ce véhicule est concerné. Vérifiez avec le VIN auprès du constructeur ou de son réseau.',
           ),
           const SizedBox(height: 9),
           Text(

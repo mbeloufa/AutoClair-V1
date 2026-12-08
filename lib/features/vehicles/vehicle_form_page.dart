@@ -191,7 +191,13 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate() || _saving) {
+    if (_saving) return;
+    final vinError = _validateVin(_vinController.text);
+    if (vinError != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(vinError)));
+      return;
+    }
+    if (!_formKey.currentState!.validate()) {
       return;
     }
 
@@ -339,7 +345,7 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         children: [
-          Text('Ajout rapide', style: Theme.of(context).textTheme.titleLarge),
+          Text('Retrouver ma voiture', style: Theme.of(context).textTheme.titleLarge),
           const SizedBox(height: 16),
           VehicleRegistrationIdentificationCard(
             controller: _registrationController,
@@ -348,20 +354,8 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
           ),
           const SizedBox(height: 28),
           Text(
-            'Informations principales',
+            'Ma voiture',
             style: Theme.of(context).textTheme.titleLarge,
-          ),
-          const SizedBox(height: 16),
-          TextFormField(
-            controller: _nicknameController,
-            textInputAction: TextInputAction.next,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: const InputDecoration(
-              labelText: 'Nom personnalisé',
-              hintText: 'Ex. Ma Golf',
-              prefixIcon: Icon(Icons.label_outline),
-              helperText: 'Facultatif',
-            ),
           ),
           const SizedBox(height: 16),
           VehicleBrandPickerField(
@@ -430,10 +424,23 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
               helperText: 'Facultatif',
             ),
           ),
-          const SizedBox(height: 28),
-          Text(
-            'Identification complémentaire',
-            style: Theme.of(context).textTheme.titleLarge,
+          const SizedBox(height: 12),
+          ExpansionTile(
+            key: const ValueKey('roadmap-vehicle-details'),
+            title: const Text('Informations complémentaires'),
+            initiallyExpanded: widget.isEditing || _vinController.text.isNotEmpty,
+            maintainState: true,
+            children: [
+          TextFormField(
+            controller: _nicknameController,
+            textInputAction: TextInputAction.next,
+            textCapitalization: TextCapitalization.sentences,
+            decoration: const InputDecoration(
+              labelText: 'Nom personnalisé',
+              hintText: 'Ex. Ma Golf',
+              prefixIcon: Icon(Icons.label_outline),
+              helperText: 'Facultatif',
+            ),
           ),
           const SizedBox(height: 16),
           TextFormField(
@@ -444,7 +451,7 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
             inputFormatters: [LengthLimitingTextInputFormatter(20)],
             validator: _validateVin,
             decoration: const InputDecoration(
-              labelText: 'VIN',
+              labelText: 'Numéro de série (VIN)',
               hintText: '17 caractères',
               prefixIcon: Icon(Icons.fingerprint),
               helperText: 'Facultatif',
@@ -465,12 +472,7 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
                       setState(() => _isPrimary = value);
                     },
               title: const Text('Véhicule principal'),
-              subtitle: Text(
-                _vehicle?.isPrimary == true
-                    ? 'Ce véhicule reste principal tant que vous '
-                          "n'en choisissez pas un autre."
-                    : 'Il sera affiché en priorité sur votre accueil.',
-              ),
+              subtitle: const Text('Affiché sur votre accueil.'),
             ),
           ),
           const SizedBox(height: 14),
@@ -486,7 +488,7 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
               Expanded(
                 child: Text(
                   "L'immatriculation et le VIN restent modifiables. "
-                  "Lors d'une identification, AutoClair conserve aussi les "
+                  "Lors d'une identification, RoadMap Auto conserve aussi les "
                   'caractéristiques techniques utiles récupérées auprès du '
                   "fournisseur afin de les réutiliser sans nouvel appel payant.",
                 ),
@@ -495,6 +497,9 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
           ),
           const SizedBox(height: 28),
           _firstRegistrationDateField(),
+
+            ],
+          ),
           const SizedBox(height: 14),
           FilledButton(
             onPressed: _saving ? null : _save,
@@ -508,8 +513,8 @@ class _VehicleFormPageState extends State<VehicleFormPage> {
                   )
                 : Text(
                     widget.isEditing
-                        ? 'Enregistrer les modifications'
-                        : 'Ajouter le véhicule',
+                        ? 'Enregistrer'
+                        : 'Ajouter ma voiture',
                   ),
           ),
         ],
