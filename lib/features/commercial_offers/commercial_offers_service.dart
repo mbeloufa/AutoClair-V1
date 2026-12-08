@@ -104,6 +104,8 @@ class CommercialOffersService {
         'reset_vehicle_offer_dismissals_v4',
         params: {'p_vehicle_id': vehicleId},
       );
+    } on CommercialOffersException {
+      rethrow;
     } on PostgrestException catch (error) {
       throw CommercialOffersException(_databaseMessage(error));
     } catch (_) {
@@ -134,6 +136,8 @@ class CommercialOffersService {
           'p_status': status,
         },
       );
+    } on CommercialOffersException {
+      rethrow;
     } on PostgrestException catch (error) {
       throw CommercialOffersException(_databaseMessage(error));
     } catch (_) {

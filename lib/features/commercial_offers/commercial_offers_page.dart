@@ -13,17 +13,19 @@ enum _OfferScope { currentVehicle, purchase }
 enum _OfferView { relevant, all, saved }
 
 class CommercialOffersPage extends StatefulWidget {
-  const CommercialOffersPage({this.vehicleId, super.key});
+  const CommercialOffersPage({this.vehicleId, this.vehicleService, this.offersService, super.key});
 
   final String? vehicleId;
+  final VehicleService? vehicleService;
+  final CommercialOffersService? offersService;
 
   @override
   State<CommercialOffersPage> createState() => _CommercialOffersPageState();
 }
 
 class _CommercialOffersPageState extends State<CommercialOffersPage> {
-  final _vehicleService = VehicleService();
-  final _offersService = CommercialOffersService();
+  late final _vehicleService = widget.vehicleService ?? VehicleService();
+  late final _offersService = widget.offersService ?? CommercialOffersService();
 
   List<Vehicle> _vehicles = const [];
   String? _selectedVehicleId;
@@ -31,6 +33,7 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
   CommercialOfferBundle? _bundle;
   bool _loading = true;
   bool _actionInProgress = false;
+  bool _loadInProgress = false;
   bool _initialSelectionResolved = false;
   String? _errorMessage;
   _OfferScope _scope = _OfferScope.currentVehicle;
@@ -44,6 +47,8 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
   }
 
   Future<void> _load() async {
+    if (!mounted || _loadInProgress) return;
+    _loadInProgress = true;
     if (mounted) {
       setState(() {
         _loading = true;
@@ -52,9 +57,8 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
     }
 
     try {
-      final vehicles = _vehicles.isEmpty
-          ? await _vehicleService.fetchVehicles()
-          : _vehicles;
+      // Re-read the garage: another screen/device may have removed a vehicle.
+      final vehicles = await _vehicleService.fetchVehicles();
 
       if (vehicles.isEmpty) {
         if (!mounted) return;
@@ -113,6 +117,7 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
     } on CommercialOffersException catch (error) {
       if (mounted) setState(() => _errorMessage = error.message);
     } finally {
+      _loadInProgress = false;
       if (mounted) setState(() => _loading = false);
     }
   }
@@ -144,7 +149,7 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
   }
 
   Future<void> _selectVehicle(String vehicleId) async {
-    if (vehicleId == _selectedVehicleId || _loading) return;
+    if (vehicleId == _selectedVehicleId || _loading || _actionInProgress) return;
 
     setState(() {
       _selectedVehicleId = vehicleId;
@@ -190,6 +195,8 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
   }
 
   Future<void> _dismiss(CommercialOffer offer) async {
+    if (_loading || _actionInProgress || _selectedVehicleId == null) return;
+    final vehicleId = _selectedVehicleId;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -212,7 +219,7 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
       ),
     );
 
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !mounted || vehicleId != _selectedVehicleId) return;
 
     await _runAction(() async {
       await _offersService.dismissOffer(
@@ -224,6 +231,8 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
   }
 
   Future<void> _resetDismissed() async {
+    if (_loading || _actionInProgress || _selectedVehicleId == null) return;
+    final vehicleId = _selectedVehicleId;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -245,7 +254,7 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
       ),
     );
 
-    if (confirmed != true || !mounted) return;
+    if (confirmed != true || !mounted || vehicleId != _selectedVehicleId) return;
 
     await _runAction(() async {
       await _offersService.resetDismissedOffers(_selectedVehicleId!);
@@ -279,7 +288,7 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
   }
 
   Future<void> _runAction(Future<void> Function() action) async {
-    if (_actionInProgress) return;
+    if (!mounted || _actionInProgress || _loading || _selectedVehicleId == null) return;
 
     setState(() => _actionInProgress = true);
 
@@ -305,11 +314,12 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
         title: const Text('Offres après-vente'),
         actions: [
           IconButton(
-            onPressed: _loading ? null : _load,
+            onPressed: _loading || _actionInProgress ? null : _load,
             icon: const Icon(Icons.refresh_rounded),
             tooltip: 'Actualiser les résultats',
           ),
           PopupMenuButton<String>(
+            enabled: !_loading && !_actionInProgress && _selectedVehicleId != null && _errorMessage == null,
             onSelected: (value) {
               if (value == 'reset') _resetDismissed();
             },
@@ -355,7 +365,9 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
     final savedCount = scopeOffers.where((offer) => offer.isSaved).length;
 
     return RefreshIndicator(
-      onRefresh: _load,
+      onRefresh: () async {
+        if (!_actionInProgress) await _load();
+      },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 40),
@@ -390,7 +402,11 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
             offers: scopeOffers,
             onSelected: (value) => setState(() => _category = value),
           ),
-          if (_actionInProgress) ...[
+          if (_errorMessage != null) ...[
+            const SizedBox(height: 12),
+            Text(_errorMessage!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ],
+          if (_actionInProgress || _loading) ...[
             const SizedBox(height: 12),
             const LinearProgressIndicator(),
           ],
@@ -406,7 +422,7 @@ class _CommercialOffersPageState extends State<CommercialOffersPage> {
             for (var index = 0; index < visibleOffers.length; index++) ...[
               _CommercialOfferCard(
                 offer: visibleOffers[index],
-                disabled: _actionInProgress,
+                disabled: _actionInProgress || _loading || _errorMessage != null,
                 onOpen: () => _openOfficialOffer(visibleOffers[index]),
                 onSave: () => _toggleSaved(visibleOffers[index]),
                 onDismiss: () => _dismiss(visibleOffers[index]),

@@ -17,6 +17,8 @@ class AppController extends ChangeNotifier {
     _authSubscription = _supabase.auth.onAuthStateChange.listen((event) {
       _session = event.session;
       notifyListeners();
+    }, onError: (Object error, StackTrace stack) {
+      // Network failures are surfaced by service calls; retain the last session.
     });
   }
 

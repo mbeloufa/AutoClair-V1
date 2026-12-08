@@ -64,13 +64,18 @@ class _AutoClairAppState extends State<AutoClairApp> {
     _router = createAppRouter(widget.controller);
     _authEvents = Supabase.instance.client.auth.onAuthStateChange.listen((event) {
       if (event.event == AuthChangeEvent.passwordRecovery) {
+        // A notification must never override the password recovery journey.
+        _pendingRoute = null;
         _router.go('/reset-password');
+        return;
       }
       if (event.session != null && _pendingRoute != null) {
         final route = _pendingRoute!;
         _pendingRoute = null;
         _router.go(route);
       }
+    }, onError: (Object error, StackTrace stack) {
+      // A transient Auth refresh failure must not become an uncaught UI error.
     });
     unawaited(_initializeNotificationRouting());
   }
