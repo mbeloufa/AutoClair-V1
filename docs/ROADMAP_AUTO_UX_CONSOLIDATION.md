@@ -5,7 +5,7 @@ Version 1.0.0+8. Branche de recette isolée issue de ux-roadmap-auto-lot1-202612
 ## Périmètre réalisé
 - 1: palette bleu nuit/bleu doux/blanc, accueil, cinq destinations, compte et bons plans.
 - 2: accueil de première utilisation, inscription/connexion directes, préservation validation et consentement.
-- 3: identification plaque, formulaire manuel, détails avancés repliables, carnet, libellés, rappels opt-in accessibles.
+- 3: identification plaque, formulaire manuel, détails avancés repliables, carnet, libellés, rappels accessibles via le carnet V14 (pas de second contrôle redondant).
 - 4: choix du fichier en premier, véhicule principal proposé, options documentaires repliables, consentement IA conservé, résumé et détails.
 - 5: offres entretien/achat séparées, catégories et favoris, ajout véhicule depuis état vide.
 - 6: choix de proximité compact, achat en sections, accès à l'annonce de vente, rechargement après création véhicule.

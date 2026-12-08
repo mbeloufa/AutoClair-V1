@@ -72,7 +72,7 @@ void main() {
         'Éclairage',
         'Contrôle technique',
         'Réglementaire',
-        'Repère AutoClair',
+        'Repère RoadMap Auto',
         'Contrôlés lors de la révision',
         'Le contrôle visuel du freinage',
         'au sol font partie des points à examiner',

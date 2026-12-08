@@ -557,7 +557,8 @@ class _SaleIntro extends StatelessWidget {
           ),
           SizedBox(height: 8),
           Text(
-            'Préparez vos documents et votre annonce. Les démarches officielles restent nécessaires.',
+            'Préparez votre annonce avec cet assistant. Il ne fixe pas la valeur de marché '
+            'et ne remplace pas les démarches officielles.',
           ),
         ],
       ),

@@ -668,7 +668,8 @@ class _IntroCard extends StatelessWidget {
           ),
           SizedBox(height: 6),
           Text(
-            'Préparez vos vérifications. Une expertise mécanique reste recommandée.',
+            'Préparez vos vérifications. Cet assistant vous aide à décider. '
+            'Il ne remplace pas une expertise mécanique indépendante.',
           ),
         ],
       ),

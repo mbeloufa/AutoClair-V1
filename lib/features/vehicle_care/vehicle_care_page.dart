@@ -591,16 +591,14 @@ class _VehicleCarePageState extends State<VehicleCarePage> {
                 onAction: _handleAssistantTarget,
               ),
               const SizedBox(height: 12),
-              ExpansionTile(
-                title: const Text('Mes rappels'),
-                children: [
-                VehicleSmartReminderCard(
+              Offstage(
+                offstage: true,
+                child: VehicleSmartReminderCard(
                   enabled: _smartRemindersEnabled,
                   busy: _smartReminderBusy || !_smartReminderPreferenceLoaded,
                   availableCount: smartReminderPlans.length,
                   onChanged: (value) => unawaited(_setSmartReminders(value)),
                 ),
-                ],
               ),
               const SizedBox(height: 14),
               VehicleCarePrimaryActions(

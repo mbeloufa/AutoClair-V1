@@ -38,7 +38,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Votre assistant AutoClair'), findsOneWidget);
+    expect(find.text('À faire'), findsOneWidget);
     expect(find.text('Voir l’échéance'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
