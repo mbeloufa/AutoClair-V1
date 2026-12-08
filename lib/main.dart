@@ -38,7 +38,7 @@ class _ConfigurationErrorApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'AutoClair',
+      title: 'RoadMap Auto',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       home: Scaffold(
@@ -69,7 +69,7 @@ class _ConfigurationErrorApp extends StatelessWidget {
                     Text(
                       'La configuration Supabase embarquée est absente ou '
                       'invalide. Relancez l’installateur de configuration '
-                      'AutoClair. Seule une clé publique Supabase doit être '
+                      'RoadMap Auto. Seule une clé publique Supabase doit être '
                       'utilisée dans l’application.',
                       textAlign: TextAlign.center,
                     ),

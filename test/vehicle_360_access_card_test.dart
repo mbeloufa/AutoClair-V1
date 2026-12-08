@@ -21,7 +21,7 @@ void main() {
     );
 
     expect(find.text('1 essai gratuit disponible'), findsOneWidget);
-    expect(find.textContaining('premier Bilan AutoClair 360'), findsOneWidget);
+    expect(find.textContaining('Votre premier bilan est offert.'), findsOneWidget);
   });
 
   testWidgets('blocked card does not show a fake purchase button', (

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -77,7 +78,7 @@ class _AutoClairAppState extends State<AutoClairApp> {
     }, onError: (Object error, StackTrace stack) {
       // A transient Auth refresh failure must not become an uncaught UI error.
     });
-    unawaited(_initializeNotificationRouting());
+    if (!kIsWeb) unawaited(_initializeNotificationRouting());
   }
 
   @override

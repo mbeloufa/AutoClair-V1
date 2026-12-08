@@ -33,7 +33,7 @@ void main() {
       page: const LoginPage(),
       size: const Size(320, 568),
     );
-    expect(find.text('Accéder à mon espace'), findsOneWidget);
+    expect(find.text('Se connecter'), findsOneWidget);
   });
 
   testWidgets('registration stays responsive at 280 pixels', (tester) async {

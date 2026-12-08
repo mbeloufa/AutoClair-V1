@@ -58,20 +58,20 @@ void main() {
         'lib/features/auth/register_page.dart',
       ).readAsStringSync();
 
-      expect(onboarding, contains("'Votre voiture, plus simple à gérer'"));
+      expect(onboarding, contains("'Votre voiture, simplement'"));
       expect(
         onboarding,
-        contains("'Comprenez quoi faire, au bon moment, sans jargon.'"),
+        contains("'Entretien, documents et bons plans.'"),
       );
       expect(onboarding, contains("'Vous gardez le contrôle de vos données.'"));
 
       expect(
         login,
-        contains("'Retrouvez votre véhicule, vos priorités et vos documents.'"),
+        contains("'Retrouvez votre espace.'"),
       );
       expect(
         register,
-        contains("'Centralisez votre véhicule, comprenez vos documents"),
+        contains("'Votre espace personnel."),
       );
       expect(
         register,

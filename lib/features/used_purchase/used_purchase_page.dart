@@ -311,7 +311,7 @@ class _UsedPurchasePageState extends State<UsedPurchasePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Acheter sans mauvaise surprise')),
+      appBar: AppBar(title: const Text('Acheter une voiture')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : RefreshIndicator(
@@ -326,7 +326,7 @@ class _UsedPurchasePageState extends State<UsedPurchasePage> {
                   ],
                   const SizedBox(height: 14),
                   _SectionCard(
-                    title: '0. Lire l’annonce',
+                    title: 'Lire l’annonce',
                     icon: Icons.search_rounded,
                     children: [
                       TextField(
@@ -367,7 +367,7 @@ class _UsedPurchasePageState extends State<UsedPurchasePage> {
                   ),
                   const SizedBox(height: 14),
                   _SectionCard(
-                    title: '1. Véhicule et budget',
+                    title: '1. Voiture et budget',
                     icon: Icons.directions_car_outlined,
                     children: [
                       DropdownButtonFormField<PurchaseSellerType>(
@@ -439,7 +439,7 @@ class _UsedPurchasePageState extends State<UsedPurchasePage> {
                   ),
                   const SizedBox(height: 14),
                   _SectionCard(
-                    title: '2. Documents avant rendez-vous',
+                    title: '2. Documents à vérifier',
                     icon: Icons.folder_copy_outlined,
                     children: [
                       _CheckTile(
@@ -527,7 +527,7 @@ class _UsedPurchasePageState extends State<UsedPurchasePage> {
                   ),
                   const SizedBox(height: 14),
                   _SectionCard(
-                    title: '4. Inspection et essai',
+                    title: '4. Voir et essayer la voiture',
                     icon: Icons.manage_search_outlined,
                     children: [
                       _CheckTile(
@@ -572,7 +572,7 @@ class _UsedPurchasePageState extends State<UsedPurchasePage> {
                   ),
                   const SizedBox(height: 14),
                   _SectionCard(
-                    title: '5. Paiement et décision',
+                    title: '5. Avant de payer',
                     icon: Icons.payments_outlined,
                     children: [
                       _CheckTile(
@@ -668,7 +668,7 @@ class _IntroCard extends StatelessWidget {
           ),
           SizedBox(height: 6),
           Text(
-            'AutoClair rassemble les documents, l’inspection, l’essai et le budget. '
+            'Préparez vos vérifications. Cet assistant vous aide à décider. '
             'Il ne remplace pas une expertise mécanique indépendante.',
           ),
         ],
@@ -690,31 +690,15 @@ class _SectionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: AppColors.primary),
-              const SizedBox(width: 9),
-              Expanded(
-                child: Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          ...children,
-        ],
+    return Card(
+      child: ExpansionTile(
+        key: ValueKey(title),
+        leading: Icon(icon, color: AppColors.primary),
+        title: Text(title, style: Theme.of(context).textTheme.titleMedium),
+        initiallyExpanded: title == 'Lire l’annonce' || title.startsWith('1.'),
+        maintainState: true,
+        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        children: children,
       ),
     );
   }

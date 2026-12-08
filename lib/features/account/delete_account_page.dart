@@ -177,7 +177,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
             const SizedBox(height: 12),
             const _DeletedDataRow(
               icon: Icons.person_outline,
-              label: 'Compte et profil AutoClair',
+              label: 'Compte et profil RoadMap Auto',
             ),
             const _DeletedDataRow(
               icon: Icons.directions_car_outlined,
@@ -285,7 +285,7 @@ class _DeleteAccountPageState extends State<DeleteAccountPage> {
               const LinearProgressIndicator(),
               const SizedBox(height: 10),
               Text(
-                'AutoClair supprime vos fichiers privés et vos données. '
+                'RoadMap Auto supprime vos fichiers privés et vos données. '
                 'Ne fermez pas cette page.',
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodyMedium,

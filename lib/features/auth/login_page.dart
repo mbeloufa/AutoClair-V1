@@ -61,8 +61,8 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return AuthLayout(
-      title: 'Ravi de vous revoir',
-      subtitle: 'Retrouvez votre véhicule, vos priorités et vos documents.',
+      title: 'Connexion',
+      subtitle: 'Retrouvez votre espace.',
       child: Form(
         key: _formKey,
         child: Column(
@@ -128,7 +128,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                     )
                   : const Text(
-                      'Accéder à mon espace',
+                      'Se connecter',
                       textAlign: TextAlign.center,
                     ),
             ),

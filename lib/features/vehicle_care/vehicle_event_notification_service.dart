@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io';
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
@@ -25,12 +25,14 @@ class VehicleEventNotificationService {
       FlutterLocalNotificationsPlugin();
 
   bool _initialized = false;
+  bool get isSupported => !kIsWeb;
   final StreamController<String> _notificationPayloads =
       StreamController<String>.broadcast();
   Stream<String> get notificationPayloads => _notificationPayloads.stream;
   String? _initialPayload;
 
   Future<String?> takeInitialNotification() async {
+    if (!isSupported) return null;
     await _initialize();
     final current = _initialPayload;
     _initialPayload = null;
@@ -67,6 +69,7 @@ class VehicleEventNotificationService {
     required Iterable<VehicleEventReminderPlan> plans,
     required String vehicleLabel,
   }) async {
+    if (!isSupported) return;
     await _initialize();
 
     final now = DateTime.now();
@@ -101,6 +104,7 @@ class VehicleEventNotificationService {
     required Iterable<VehicleSmartReminderPlan> plans,
     required String vehicleLabel,
   }) async {
+    if (!isSupported) return;
     await _initialize();
 
     final now = DateTime.now();
@@ -126,6 +130,7 @@ class VehicleEventNotificationService {
   }
 
   Future<void> cancelEssentialReminders(String vehicleId) async {
+    if (!isSupported) return;
     await _initialize();
     final pending = await _plugin.pendingNotificationRequests();
     final scopedPayloadPrefix = vehicleSmartNotificationPayloadPrefix(
@@ -145,7 +150,7 @@ class VehicleEventNotificationService {
     final scheduledDate = tz.TZDateTime.from(plan.reminderAt, tz.local);
     await _plugin.zonedSchedule(
       plan.notificationId,
-      'Rappel AutoClair',
+      'Rappel RoadMap Auto',
       '${plan.eventTitle} · $vehicleLabel',
       scheduledDate,
       const NotificationDetails(
@@ -177,7 +182,7 @@ class VehicleEventNotificationService {
     final scheduledDate = tz.TZDateTime.from(plan.reminderAt, tz.local);
     await _plugin.zonedSchedule(
       plan.notificationId,
-      'À prévoir avec AutoClair',
+      'À prévoir avec RoadMap Auto',
       '${plan.title} · $vehicleLabel',
       scheduledDate,
       const NotificationDetails(
@@ -203,6 +208,9 @@ class VehicleEventNotificationService {
   }
 
   Future<void> ensurePermission() async {
+    if (!isSupported) {
+      throw const VehicleEventNotificationException('Les notifications programmées sont disponibles dans l’application mobile.');
+    }
     await _initialize();
     final granted = await _requestPermission();
     if (!granted) {
@@ -215,11 +223,13 @@ class VehicleEventNotificationService {
   /// Efface tous les rappels du téléphone avant de changer de compte.
   /// Les rappels seront reprogrammés à partir du compte reconnecté.
   Future<void> clearForAccountSwitch() async {
+    if (!isSupported) return;
     await _initialize();
     await _plugin.cancelAll();
   }
 
   Future<void> cancelReminder(String eventKey) async {
+    if (!isSupported) return;
     await _initialize();
     await _plugin.cancel(vehicleEventNotificationId(eventKey));
   }
@@ -260,7 +270,7 @@ class VehicleEventNotificationService {
   }
 
   Future<bool> _requestPermission() async {
-    if (Platform.isAndroid) {
+    if (defaultTargetPlatform == TargetPlatform.android) {
       return await _plugin
               .resolvePlatformSpecificImplementation<
                 AndroidFlutterLocalNotificationsPlugin
@@ -269,7 +279,7 @@ class VehicleEventNotificationService {
           true;
     }
 
-    if (Platform.isIOS) {
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
       return await _plugin
               .resolvePlatformSpecificImplementation<
                 IOSFlutterLocalNotificationsPlugin

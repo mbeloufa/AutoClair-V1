@@ -380,7 +380,10 @@ class _SalePreparationPageState extends State<SalePreparationPage> {
                 const _SaleIntro(),
                 const SizedBox(height: 16),
                 if (_vehicles.isEmpty)
-                  _EmptyVehicleCard(onAdd: () => context.push('/vehicles/new'))
+                  _EmptyVehicleCard(onAdd: () async {
+                    final changed = await context.push<bool>('/vehicles/new');
+                    if (changed == true && mounted) await _loadVehicles();
+                  })
                 else ...[
                   DropdownButtonFormField<String>(
                     key: ValueKey(_selectedVehicleId),
@@ -397,6 +400,8 @@ class _SalePreparationPageState extends State<SalePreparationPage> {
                     onChanged: _saving ? null : _selectVehicle,
                   ),
                   const SizedBox(height: 16),
+                  _ListingDraftLauncher(onPressed: _showListingDraft),
+                  const SizedBox(height: 12),
                   if (vehicle != null && _context != null)
                     _ExistingDataCard(vehicle: vehicle, saleContext: _context!),
                   const SizedBox(height: 16),
@@ -476,8 +481,7 @@ class _SalePreparationPageState extends State<SalePreparationPage> {
                     const SizedBox(height: 16),
                     _AssessmentCard(assessment: assessment),
                   ],
-                  const SizedBox(height: 16),
-                  _ListingDraftLauncher(onPressed: _showListingDraft),
+
                   const SizedBox(height: 16),
                   _OfficialServicesCard(
                     onHistovec: () => _openOfficial(_histovecUri),
@@ -548,14 +552,13 @@ class _SaleIntro extends StatelessWidget {
           Icon(Icons.sell_outlined, color: AppColors.primary, size: 34),
           SizedBox(height: 12),
           Text(
-            'Préparez un dossier clair avant de rencontrer un acheteur.',
+            'Vendre ma voiture',
             style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
           ),
           SizedBox(height: 8),
           Text(
-            'AutoClair vérifie votre checklist et calcule le produit net '
-            'attendu. Il ne fixe pas la valeur de marché et ne remplace pas '
-            'les démarches officielles.',
+            'Préparez votre annonce avec cet assistant. Il ne fixe pas la valeur de marché '
+            'et ne remplace pas les démarches officielles.',
           ),
         ],
       ),
@@ -592,14 +595,12 @@ class _ListingDraftLauncher extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Créer un brouillon d’annonce',
+                  'Créer mon annonce',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 5),
                 const Text(
-                  'AutoClair réutilise les informations déjà connues et '
-                  'signale ce qu’il reste à compléter, sans inventer '
-                  'l’état du véhicule ni sa valeur.',
+                  'À partir de vos informations, sans inventer l’état ni le prix.',
                 ),
                 const SizedBox(height: 12),
                 FilledButton.icon(
@@ -855,7 +856,7 @@ class _TechnicalControlCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const Text(
-            'AutoClair estime l’obligation à partir de l’année du véhicule. '
+            'RoadMap Auto estime l’obligation à partir de l’année du véhicule. '
             'La date exacte de première mise en circulation reste la référence.',
           ),
           const SizedBox(height: 14),
@@ -1078,7 +1079,7 @@ class _OfficialServicesCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           const Text(
-            'AutoClair n’effectue pas la cession à votre place. Ouvrez les '
+            'RoadMap Auto n’effectue pas la cession à votre place. Ouvrez les '
             'services de l’État pour générer et finaliser les documents.',
           ),
           const SizedBox(height: 12),

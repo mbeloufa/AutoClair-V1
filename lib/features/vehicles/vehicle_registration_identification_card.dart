@@ -76,7 +76,7 @@ class _VehicleRegistrationIdentificationCardState
 
       setState(() {
         _result = result;
-        _message = 'Informations proposées. Vérifiez-les avant d’enregistrer.';
+        _message = 'Vérifiez les informations proposées.';
         _messageIsError = false;
       });
     } on VehicleIdentificationException catch (error) {
@@ -120,7 +120,7 @@ class _VehicleRegistrationIdentificationCardState
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  'Identifier par immatriculation',
+                  'Retrouver ma voiture',
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
               ),
@@ -128,9 +128,7 @@ class _VehicleRegistrationIdentificationCardState
           ),
           const SizedBox(height: 6),
           Text(
-            'AutoClair récupère l’identification, le VIN et les caractéristiques '
-            'techniques disponibles en un seul appel. Vérifiez les informations '
-            'principales avant l’enregistrement.',
+            'Saisissez votre plaque pour préremplir les informations.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 14),
@@ -146,7 +144,7 @@ class _VehicleRegistrationIdentificationCardState
               labelText: 'Immatriculation',
               hintText: 'Ex. AB-123-CD',
               prefixIcon: Icon(Icons.pin_outlined),
-              helperText: 'Facultatif — saisie manuelle toujours possible',
+              helperText: 'Facultatif',
             ),
           ),
           const SizedBox(height: 12),

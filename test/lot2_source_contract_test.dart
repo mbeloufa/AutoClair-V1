@@ -9,7 +9,7 @@ void main() {
     final source = _read('lib/features/vehicle_care/vehicle_care_page.dart');
 
     expect(source, contains('VehicleCarePrimaryActions'));
-    expect(source, contains('Lancer le Bilan AutoClair 360'));
+    expect(source, contains('Lancer le Bilan RoadMap Auto 360'));
     expect(source, contains('promo en cours pour'));
     expect(source, isNot(contains('Préparation vente')));
     expect(source, isNot(contains('_Vehicle360EntryCard')));

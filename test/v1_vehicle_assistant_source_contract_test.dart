@@ -32,7 +32,7 @@ void main() {
     expect(brief, contains('Entretien à rattraper'));
     expect(brief, contains('Kilométrage à renseigner'));
     expect(brief, contains('.take(3)'));
-    expect(card, contains('Votre assistant AutoClair'));
+    expect(card, contains('À faire'));
     expect(page, contains(r"replaceAll(' ', '\u202F')"));
     expect(page, contains(r'\u00A0km'));
     expect(card, contains("ValueKey('vehicle-assistant-item-\$index')"));

@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter/foundation.dart';
 
 import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
@@ -78,11 +78,12 @@ class PremiumService {
 
   final SupabaseClient _client;
 
-  bool get _mobile => Platform.isIOS || Platform.isAndroid;
+  bool get _mobile => !kIsWeb && (defaultTargetPlatform == TargetPlatform.iOS || defaultTargetPlatform == TargetPlatform.android);
 
   String get _publicKey {
-    if (Platform.isIOS) return _iosPublicKey.trim();
-    if (Platform.isAndroid) return _androidPublicKey.trim();
+    if (!_mobile) return '';
+    if (defaultTargetPlatform == TargetPlatform.iOS) return _iosPublicKey.trim();
+    if (defaultTargetPlatform == TargetPlatform.android) return _androidPublicKey.trim();
     return '';
   }
 
@@ -92,13 +93,21 @@ class PremiumService {
       throw const PremiumException('Reconnectez-vous pour voir Premium.');
     }
 
+    Map<String, dynamic> balances = const {};
+    try {
+      final result = await _client.rpc('get_commercial_balances');
+      if (result is Map) balances = Map<String, dynamic>.from(result);
+    } catch (_) {
+      // Read failures do not imply a zero balance.
+    }
+
     if (!_mobile || _publicKey.isEmpty) {
-      return const PremiumState(
+      return PremiumState(
+        balances: balances,
         configured: false,
         active: false,
-        offers: <PremiumOffer>[],
-        message:
-            'Premium sera disponible ici dès que les achats Store seront ouverts.',
+        offers: const <PremiumOffer>[],
+        message: 'Les achats ne sont pas encore disponibles.',
       );
     }
 
@@ -153,7 +162,6 @@ class PremiumService {
       }
 
       final packOffers = <PackOffer>[];
-      Map<String, dynamic> balances = const <String, dynamic>{};
       try {
         final rows = await _client
             .from('commercial_products')
@@ -185,8 +193,6 @@ class PremiumService {
             ));
           }
         }
-        final result = await _client.rpc('get_commercial_balances');
-        if (result is Map) balances = Map<String, dynamic>.from(result);
       } catch (_) {
         // Versions serveur plus anciennes : achats bloqués, solde non inventé.
       }
@@ -206,9 +212,12 @@ class PremiumService {
             : null,
       );
     } catch (_) {
-      throw const PremiumException(
-        'Impossible de charger Premium pour le moment. '
-        'Réessayez un peu plus tard.',
+      return PremiumState(
+        balances: balances,
+        configured: false,
+        active: false,
+        offers: const <PremiumOffer>[],
+        message: 'Les achats sont momentanément indisponibles.',
       );
     }
   }

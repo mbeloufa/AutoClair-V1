@@ -156,8 +156,7 @@ class _PurchaseOfferSearchPageState extends State<PurchaseOfferSearchPage> {
               const _MessagePanel(
                 icon: Icons.search_off_rounded,
                 message:
-                    "Aucune offre de vente ne correspond encore à ces critères. "
-                    "Élargissez la recherche ou réessayez après la prochaine collecte.",
+                    "Aucune offre trouvée. Modifiez vos critères.",
               )
             else if (_bundle != null) ...[
               Text(
@@ -182,7 +181,7 @@ class _PurchaseOfferSearchPageState extends State<PurchaseOfferSearchPage> {
             const _MessagePanel(
               icon: Icons.verified_user_outlined,
               message:
-                  "Les résultats proviennent des sources suivies par AutoClair. "
+                  "Les résultats proviennent des sources suivies par RoadMap Auto. "
                   "Le prix final, la disponibilité, la reprise, le financement et "
                   "l'éligibilité doivent toujours être confirmés sur la source officielle.",
             ),
@@ -212,7 +211,7 @@ class _PurchaseHero extends StatelessWidget {
           Icon(Icons.search_rounded, color: Colors.white, size: 30),
           SizedBox(height: 12),
           Text(
-            "Trouver une offre pour votre prochain véhicule",
+            "Ma prochaine voiture",
             style: TextStyle(
               color: Colors.white,
               fontSize: 20,
@@ -221,7 +220,7 @@ class _PurchaseHero extends StatelessWidget {
           ),
           SizedBox(height: 7),
           Text(
-            "Cette recherche est indépendante des véhicules déjà enregistrés dans AutoClair.",
+            "Neuf ou occasion.",
             style: TextStyle(color: Colors.white70, height: 1.35),
           ),
         ],
