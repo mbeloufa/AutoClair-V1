@@ -1,0 +1,24 @@
+# AutoClair — recette backend commercial et sécurité — 2026-12-08
+
+## État vérifié
+- Environnement existant `autoclair-dev` (aucune création de projet payant).
+- Quatre migrations commerciales d'octobre et garde-fou `20261208090100_commercial_launch_guard.sql` appliqués après essais SQL annulés. Script ACL `supabase/security/commercial_v1_permissions_20261208.sql` appliqué.
+- 4 produits provisoires, 0 actif/mappé, 0 transaction, 0 lot, 0 réservation. `sales_enabled`, `billing_ingest_enabled`, `billing_qa_approved`, `document_credits_enabled`, `vehicle360_credits_enabled`, `other_credits_enabled` tous false. Aucun achat ni coût fournisseur déclenché par la recette.
+- 13 fonctionnalités avec limites configurables. Deux crons internes installés : réconciliation toutes les 10 minutes, nettoyage quotidien à 03:11 UTC. Réconciliation : 2 exécutions réussies, 0 échec lors du contrôle.
+- 25 fonctions SECURITY DEFINER accessibles à anon avant, 0 après. 59 tables personnelles sans grants anon/public redondants. 3 buckets privés. 55 avertissements fonctions SECURITY DEFINER authentifiées restent à examiner individuellement (contre 58), protection mots de passe compromis à régler, 66 infos RLS sans policy non assimilables à des fuites. Ne pas élargir les grants pour faire disparaître les avertissements.
+- Comptes 2, véhicules 4, documents complétés 12 conservés. Isolation testée sur les deux comptes en transaction annulée ; aucun crédit fictif persistant.
+- Source Edge déployée : 854e88becdb117f895b523115b704b69efdf252c. 14 fonctions ACTIVE : revenuecat-commercial-webhook v1, sync-commercial-purchases v1, sync-premium-entitlement v3, analyze-emergency v3 (reprend V2 réellement déployée), analyze-document v10, generate-vehicle-360-report v6, identify-vehicle v7, analyze-tire-inspection v5, analyze-legal-case v2, analyze-smart-trip v4, refresh-vehicle-maintenance-plan v7, delete-account v7, refresh-vehicle-valuation v4, search-parking v5.
+- JWT gateway conservé selon la version précédente. Webhook authentifié par secret dédié ; trois fonctions historiques sans vérification gateway vérifient le token utilisateur dans leur code. Les données de paiement ne sont pas validées par Flutter.
+- CI Edge : 32 tests réussis, typecheck réussi (run 48027626287). CI PostgreSQL : réussite (run 48027626071), notamment 16 réservations parallèles pour un crédit unique, quotas, RLS, remboursements et cycle annuel. Recette Flutter : run 48027626176, à vérifier séparément.
+- PR #3 : branche backend vers branche commerciale ; pas de fusion en production.
+
+## Avant activation
+1. Confirmer prix et coûts fournisseurs, corriger la disponibilité de l'IA et définir budget maximum. Le quota d'appels n'est pas un plafond garanti en euros. Les limites sont actuellement en mode legacy, non appliquées.
+2. Configurer les produits réels Play Console et RevenueCat (identifiants Store et RevenueCat distincts), les secrets serveur `REVENUECAT_WEBHOOK_AUTHORIZATION`, `REVENUECAT_ANDROID_APP_ID`, `REVENUECAT_PROJECT_ID`, `REVENUECAT_V2_SECRET_API_KEY`, `REVENUECAT_SECRET_API_KEY`. Aucun secret dans GitHub ou le client. Le webhook rejette les preuves incorrectes ; la compatibilité des réponses réelles reste à qualifier. Les transferts de comptes requièrent une procédure de revue.
+3. Recette sur environnement isolé avec achats sandbox, renouvellements, restauration, remboursement, désabonnement, changement de compte, expiration, indisponibilité réseau, réponse fournisseur et suppression de compte de test. Le registre actuel refuse volontairement les transactions sandbox. Ne pas désactiver ce contrôle sur la base existante. Pas de recette d'achat réel effectuée.
+4. Vérifier sauvegarde/restauration complète DB et Storage ; non effectuée dans ce lot. Examiner les RPC authentifiées restantes et les accès Storage/Edge sur appareil. Vérifier les réglages Auth, notamment la protection mots de passe compromis.
+5. Mettre en service progressivement les quotas, puis ingestion, puis vente après preuve de recette. Ne jamais positionner billing_qa_approved sans preuve et référence. Vérifier `select public.commercial_launch_health();` depuis une session administrateur. Ne pas activer les ventes avec des identifiants fictifs. Laisser les fonctionnalités Promo V7 dans leur état antérieur.
+6. Arrêt d'urgence : désactiver les ventes et l'ingestion si nécessaire ; ne pas effacer transactions ou crédits. Les remboursements de packs peuvent être reçus pendant la suspension de l'ingestion. Préserver les droits acquis et procéder à une réconciliation contrôlée. Les fonctions précédentes restent historisées dans Supabase et le code dans GitHub ; ne pas rétrograder aveuglément.
+7. Le lot 3 doit valider les parcours réels sur la RC Android et les erreurs fonctionnelles. Le lancement public reste interdit.
+
+Les prix 29,99 EUR/an, 3,99 EUR/5 analyses, 8,99 EUR/15 analyses et 4,99 EUR/Bilan 360 sont des hypothèses non approuvées, non commercialisées.
