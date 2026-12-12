@@ -66,3 +66,27 @@ Deno.test("Expired offer is rejected and future offer is not ready",()=>{
 Deno.test("Untrusted source cannot publish even with a valid extracted price",()=>{
  assert(validate({text,source:{...source,role:"DISCOVERY_ONLY"}},offer(),"2026-11-24").reasons.includes("SOURCE_NOT_PUBLICATION_ELIGIBLE"));
 });
+
+Deno.test("Actual December snapshot: ended Michelin campaign cannot be published with invented future date",()=>{
+ const t="Jusqu'à 120€ remboursés pour l’achat et le montage de 4 pneus MICHELIN - PROMO TERMINEE Du 05/10/26 au 29/11/26";
+ const v=validate({text:t,source},offer({category:"TYRES",kind:"REIMBURSEMENT",amount:120,ends_at:"2027-01-17"}),"2026-12-12");
+ assertEquals(v.state,"REJECTED");assert(v.reasons.includes("SOURCE_EXPLICITLY_ENDED"));
+});
+Deno.test("Actual Eurorepar unit tyre price never becomes a total quote",()=>{
+ const t="À partir de 79,75 € TTC pour un pneumatique de la marque RELIANCE 4 dimension 205/55 R16 - 94V.";
+ const o=offer({category:"TYRES",kind:"FROM_PRICE",amount:79.75,amount_scope:"TOTAL",benefit_quote:"À partir de 79,75 € TTC"});
+ assert(check(o,t).reasons.includes("TYRE_UNIT_SCOPE_REQUIRED"));
+ assert(!check({...o,amount_scope:"PER_TYRE"},t).reasons.includes("TYRE_UNIT_SCOPE_REQUIRED"));
+});
+Deno.test("Actual battery promotion excludes labour",()=>{
+ const t="– 10 % sur les batteries de la gamme EUROREPAR par rapport au tarif conseillé en vigueur au moment de l'achat, hors main d ' œ uvre.";
+ const o=offer({category:"BATTERY",kind:"PERCENT",amount:10,amount_scope:"TOTAL"});
+ assert(check(o,t).reasons.includes("LABOUR_EXCLUDED_SCOPE_REQUIRED"));
+ assert(!check({...o,amount_scope:"PART"},t).reasons.includes("LABOUR_EXCLUDED_SCOPE_REQUIRED"));
+});
+Deno.test("Actual Hankook promotion requires the code in consumer-facing conditions",()=>{
+ const t="10% de remise sur les pneus HANKOOK avec le code HANKOOK10 Du 09/12/26 au 23/12/26";
+ const o=offer({category:"TYRES",kind:"PERCENT",amount:10,conditions_quote:""});
+ assert(check(o,t).reasons.includes("PROMO_CODE_CONDITION_REQUIRED"));
+ assert(!check({...o,conditions_quote:"avec le code HANKOOK10"},t).reasons.includes("PROMO_CODE_CONDITION_REQUIRED"));
+});

@@ -1,4 +1,4 @@
-name: AutoClair V1 - Android RC (CI signing only)
+name: RoadMap Auto - Android RC (CI signing only)
 on:
   pull_request:
     paths:
@@ -42,6 +42,8 @@ jobs:
           git diff --exit-code -- pubspec.lock
       - name: Verify binary checker with synthetic fixtures
         run: python3 scripts/test_android_rc_verify.py
+      - name: Test emulator diagnostic script with fake adb
+        run: python3 scripts/test_android_smoke.py
       - name: Generate disposable signing key for CI only
         shell: bash
         run: |

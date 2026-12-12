@@ -1,0 +1,11 @@
+hash;operator;category;scope;benefit;start;end;expected_status;manual_compatibility;source_cards;reason
+b0d12320089dee9a9b3199cd13a4ad9a;AD;MAINTENANCE;TOTAL;FROM_PRICE 92.90 EUR;;;REVIEW;CHECK;2;date and detailed conditions absent
+83766e4d2cb555b10282ba7484698504;Euromaster;TYRES;UNKNOWN;REIMBURSEMENT UP_TO 120 EUR;2026-10-05;2026-11-29;REJECTED;CHECK;1;expired 4 tyres purchase and fitting
+a8501b819f204d2d28950a4a9b3bec05;Volkswagen;TYRES;UNKNOWN;REIMBURSEMENT UP_TO 140 EUR;2026-10-12;2026-11-23;REJECTED;CHECK;2;expired campaign contains separate guarantee
+6bb14a59246e8af0397082a8aa19f4b3;Euromaster;MAINTENANCE;SERVICE;PERCENT 20;2026-11-30;2027-01-17;REVIEW;CHECK;1;conditions absent
+1de0c0aed585a218f75f02f7cc18b396;Eurorepar;TYRES;PER_TYRE;FROM_PRICE 79.75 EUR;2026-10-01;2026-12-31;REVIEW;CHECK;1;dimension 205/55 R16 94V participating network stock
+cc0d8e3a5a53f08b339ab781e380d8bc;Euromaster;TYRES;UNKNOWN;FIXED_DISCOUNT UP_TO 60 EUR;2026-11-30;2027-01-17;REVIEW;CHECK;1;quantity and conditions absent
+121690c7fdf3a8983d1ff53641f7ce15;Euromaster;TYRES;UNKNOWN;FIXED_DISCOUNT UP_TO 100 EUR;2026-11-30;2027-01-17;REVIEW;CHECK;1;quantity and conditions absent
+83f9acadec5e6d7a927562c110041071;Euromaster;TYRES;PART;PERCENT 10;2026-12-09;2026-12-23;REVIEW;CHECK;1;HANKOOK10 required other conditions to verify
+1d8210dbedb3729cff17691dfab8cc7a;Eurorepar;BATTERY;PART;PERCENT 10;2026-11-01;2026-12-31;REVIEW;CHECK;1;labour excluded participating network
+32427191161e460a68bb46dd763a49c2;Eurorepar;MAINTENANCE;SERVICE;FROM_PRICE 99 EUR;2026-11-01;2026-12-31;REVIEW;CHECK;1;oil 10W40 if recommended 5L maximum

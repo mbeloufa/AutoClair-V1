@@ -1,0 +1,42 @@
+{
+  "version": "1.0.0+9",
+  "status": "NO_GO",
+  "gates": {
+    "android_16k": {
+      "approved": false,
+      "evidence": "Build8 installed and activity started; foreground/crash proof failed. New script awaiting CI."
+    },
+    "physical_qa": {
+      "approved": false,
+      "evidence": "A56, browser and iPhone acceptance not completed"
+    },
+    "promo": {
+      "approved": false,
+      "evidence": "12 source cards, 10 unique; 0 validated, AI_HTTP_429"
+    },
+    "unit_economics": {
+      "approved": false,
+      "evidence": "Scenarios prepared; measured vendor costs and pricing not approved"
+    },
+    "prod_backend": {
+      "approved": false,
+      "evidence": "Development project only; backup/restore and security review incomplete"
+    },
+    "billing": {
+      "approved": false,
+      "evidence": "0 mapped active products, sales off, sandbox not qualified"
+    },
+    "legal": {
+      "approved": false,
+      "evidence": "Drafts only; publisher, retention, privacy data and trademark not approved"
+    },
+    "android_store": {
+      "approved": false,
+      "evidence": "No signed production bundle, no closed beta acceptance"
+    },
+    "ios_store": {
+      "approved": false,
+      "evidence": "Unsigned compile prepared, Apple signing and iOS billing not qualified"
+    }
+  }
+}

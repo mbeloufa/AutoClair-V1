@@ -25,8 +25,14 @@ begin
  where r.available and r.last_seen_at>=now()-interval '72 hours' and s.status='ACTIVE'
  and s.source_role in ('OFFER_HUB','OFFER_DETAIL') and s.publication_policy='AUTO_HIGH_CONFIDENCE'
  and s.trust_tier in ('PRIMARY','PROFESSIONAL')
+ ), unique_inputs as (
+ -- Same exact text AND full source evidence: do not pay twice for two
+ -- source registrations pointing at the same card. Keep distinct URLs,
+ -- eligibility metadata and operators. Stable representative while available.
+ select distinct on (i.txt,i.src) i.* from inputs i
+ order by i.txt,i.src,i.origin_id
  ), hashed as (
- select i.*,md5(i.txt||i.src::text) h from inputs i
+ select i.*,md5(i.txt||i.src::text) h from unique_inputs i
  ), eligible as(
  select h.*,coalesce(a.last_attempt,0)+1 attempt
  from hashed h

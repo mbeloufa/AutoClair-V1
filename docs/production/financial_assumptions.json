@@ -1,0 +1,42 @@
+{
+  "annual_price_ttc": 29.99,
+  "vat": 0.2,
+  "store_fee": 0.15,
+  "revenuecat_reserve": 0.01,
+  "conversion": [
+    0.02,
+    0.05,
+    0.1
+  ],
+  "users": [
+    100,
+    1000,
+    10000,
+    100000
+  ],
+  "fixed_annual_eur": [
+    600,
+    1200,
+    3600,
+    24000
+  ],
+  "scenarios": {
+    "base": {
+      "document": 0.08,
+      "bilan": 0.2,
+      "other_free": 0.3,
+      "other_paid": 0.6,
+      "storage_free": 0.12,
+      "storage_paid": 0.2
+    },
+    "stress": {
+      "document": 0.3,
+      "bilan": 0.9,
+      "other_free": 1.5,
+      "other_paid": 3,
+      "storage_free": 0.4,
+      "storage_paid": 0.8
+    }
+  },
+  "note": "Hypothèses de simulation, non coûts mesurés. Utilisation intégrale des 1+1 essais gratuits et 20+5 crédits annuels. Autres services et stockage sont des enveloppes par utilisateur et par an. Prix et frais à confirmer. Hors acquisition, temps humain, fiscalité société, affiliation et packs; aucun taux de conversion prévu."
+}
