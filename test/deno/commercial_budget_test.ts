@@ -1,5 +1,5 @@
 import { assert, assertEquals, assertRejects } from "jsr:@std/assert@1.0.16";
-import { requireCommercialBudget } from "../../supabase/functions/_shared/commercial_budget.ts";
+import { requireCommercialBudget, needsMonetaryBudget } from "../../supabase/functions/_shared/commercial_budget.ts";
 
 Deno.test("commercial budget refuses missing admin (fail closed)", async () => {
   await assertRejects(
@@ -75,4 +75,12 @@ Deno.test("funded authorization uses same service-role RPC and fails closed", as
     return {data:{allowed:true,mode:"funded"},error:null};
   }};
   await requireCommercialBudget(admin,"user","document",true);
+});
+
+Deno.test("new backend cannot accidentally inherit DEV spending mode",()=>{
+ assertEquals(needsMonetaryBudget("https://zkzocdtxebacxcrkrkzu.supabase.co","false"),false);
+ assertEquals(needsMonetaryBudget("https://zkzocdtxebacxcrkrkzu.supabase.co","true"),true);
+ assertEquals(needsMonetaryBudget("https://prod.example.com","false"),true);
+ assertEquals(needsMonetaryBudget(undefined,undefined),true);
+ assertEquals(needsMonetaryBudget("https://zkzocdtxebacxcrkrkzu.supabase.co.evil.example",undefined),true);
 });

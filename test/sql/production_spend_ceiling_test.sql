@@ -27,5 +27,14 @@ begin
  if r->>'mode'<>'funded' then raise exception 'Expected last budget: %',r;end if;
  r:=public.commercial_try_funded_feature(u,'document','money-reserve-0005');
  if r->>'reason'<>'COMMERCIAL_MONETARY_LIMIT' then raise exception 'Expected combined limit: %',r;end if;
+ -- Isolate monthly cap from daily cap when there is a previous day in this month.
+ if extract(day from (now() at time zone 'UTC'))>1 then
+   update private.roadmap_spend_reservations set utc_day=(now() at time zone 'UTC')::date-1;
+   r:=public.commercial_try_funded_feature(u,'document','money-reserve-0006');
+   if r->>'reason'<>'COMMERCIAL_MONETARY_LIMIT' then raise exception 'Expected monthly limit: %',r;end if;
+   update private.roadmap_spend_reservations set utc_day=(date_trunc('month',now() at time zone 'UTC')-interval '1 day')::date;
+   r:=public.commercial_try_funded_feature(u,'document','money-reserve-0007');
+   if r->>'mode'<>'funded' then raise exception 'Prior month must not consume current cap: %',r;end if;
+ end if;
 end $qa$;
 rollback;

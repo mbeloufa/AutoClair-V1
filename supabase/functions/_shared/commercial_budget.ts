@@ -7,11 +7,17 @@
  * This is abuse prevention, not a paid credit transaction. Emergency
  * deterministic safety guidance must remain accessible if AI is throttled.
  */
+export function needsMonetaryBudget(projectUrl: string | undefined, flag: string | undefined): boolean {
+  // Only the existing DEV backend may use the legacy path. New projects,
+  // malformed/missing URLs and production all fail closed by default.
+  return flag === 'true' || projectUrl?.trim().replace(/\/$/, '') !== 'https://zkzocdtxebacxcrkrkzu.supabase.co';
+}
+
 export async function requireCommercialBudget(
   admin: unknown,
   userId: string,
   feature: string,
-  requireMonetaryBudget = Deno.env.get('ROADMAP_REQUIRE_MONETARY_BUDGET') === 'true',
+  requireMonetaryBudget = needsMonetaryBudget(Deno.env.get('SUPABASE_URL'), Deno.env.get('ROADMAP_REQUIRE_MONETARY_BUDGET')),
 ): Promise<void> {
   if (!admin || typeof (admin as {rpc?:unknown}).rpc !== "function") {
     throw new Error("COMMERCIAL_BUDGET_UNAVAILABLE");
