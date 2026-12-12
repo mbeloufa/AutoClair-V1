@@ -56,8 +56,8 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f test/sql/promo_v7_release_test.sql
       - name: Apply proposed spend ceiling and flags contract
         run: |
-          psql -v ON_ERROR_STOP=1 -f supabase/security/production_flags_readiness.sql
-          psql -v ON_ERROR_STOP=1 -f supabase/security/production_spend_ceiling.sql
+          psql -v ON_ERROR_STOP=1 -c "update public.commercial_settings set sales_enabled=false,billing_ingest_enabled=false,other_credits_enabled=false where singleton;"
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261212204239_roadmap_dev_disabled_spend_and_flags.sql
       - name: Monetary ceiling contract
         run: psql -v ON_ERROR_STOP=1 -f test/sql/production_spend_ceiling_test.sql
       - name: Concurrent spend ceiling
