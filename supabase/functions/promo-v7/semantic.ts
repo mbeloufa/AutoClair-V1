@@ -95,6 +95,7 @@ function keyPart(s:string):string{return normalize(s).replace(/[^a-z0-9]+/g," ")
 export function validate(input:Input, o:Offer, today=new Date().toISOString().slice(0,10)):Verdict{
  const reasons:string[]=[];const review=(s:string)=>reasons.push(s);
  const finish=(state:Verdict["state"],identity:string|null=null):Verdict=>({state,reasons,identity,offer:o});
+ if(/\b(?:promo(?:tion)?|offre)\s+terminee\b/.test(normalize(input.text))){review("SOURCE_EXPLICITLY_ENDED");return finish("REJECTED");}
  if(o.decision==="NOT_OFFER"){review("NOT_A_PROMOTION");return finish("REJECTED");}
  if(o.decision!=="OFFER"){review("AMBIGUOUS_FRAGMENT");return finish("REVIEW");}
  if(!["OFFER_HUB","OFFER_DETAIL"].includes(input.source.role)||input.source.policy!=="AUTO_HIGH_CONFIDENCE"||!["PRIMARY","PROFESSIONAL"].includes(input.source.trust)||input.source.source_status!=="ACTIVE")review("SOURCE_NOT_PUBLICATION_ELIGIBLE");
@@ -113,6 +114,13 @@ export function validate(input:Input, o:Offer, today=new Date().toISOString().sl
  if(vehicleSale&&(/\bpneus?|vidange|entretien|batterie\b/.test(proof)||o.models.length===0))review("VEHICLE_PURCHASE_PROOF_INVALID");
  if(["PARTS","CLIMATE","BATTERY"].includes(o.category)&&/\b(vidange|revision|forfait entretien)\b/.test(cat))review("MAINTENANCE_CONFLICT");
  if(o.kind==="UNKNOWN"||o.amount_scope==="UNKNOWN")review("BENEFIT_SCOPE_UNKNOWN");
+ // Conservative review only: a unit/part offer must never become an all-in price.
+ const sourceText=normalize(input.text);
+ if(o.category==="TYRES"&&/\bpour\s+un\s+pneumatique\b|\bprix\s+par\s+pneu\b/.test(sourceText)
+    &&["PRICE","FROM_PRICE"].includes(o.kind)&&o.amount_scope!=="PER_TYRE")review("TYRE_UNIT_SCOPE_REQUIRED");
+ if(o.category==="BATTERY"&&/hors\s+main\s*d\s*'\s*(?:œ|oe)\s*uvre/.test(sourceText)&&o.amount_scope!=="PART")review("LABOUR_EXCLUDED_SCOPE_REQUIRED");
+ const promoCodes=[...sourceText.matchAll(/\b(?:avec\s+le\s+code|code\s+promo)\s+([a-z0-9][a-z0-9_-]{2,30})\b/g)].map(m=>m[1]);
+ if(promoCodes.some(code=>!normalize(o.conditions_quote).includes(code)))review("PROMO_CODE_CONDITION_REQUIRED");
  if(o.kind==="FREE_SERVICE"){
   if(o.amount!==null||!/\b(gratuit|gratuite|offert|offerte|offerts|offertes)\b/.test(proof))review("FREE_SERVICE_UNPROVEN");
  }else if(!finite(o.amount)||o.amount<=0||!amounts(o.benefit_quote).some(n=>Math.abs(n-o.amount!)<0.00001))review("AMOUNT_UNPROVEN");
