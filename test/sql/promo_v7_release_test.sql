@@ -113,3 +113,28 @@ begin
  if (select analysis_enabled from public.promo_v7_release_settings where singleton) then raise exception 'Paid automation enabled by default';end if;
 end $test$;
 reset role;
+
+-- Actual December duplicate pattern: same source domain, URL and evidence,
+-- different source IDs. Only one shadow request; different URLs stay distinct.
+begin;
+update public.promo_v7_shadow_jobs set created_at=now()-interval '25 hours';
+update public.promo_v7_raw_cards set available=false;
+insert into public.commercial_offer_sources values
+ ('aaaaaaaa-1111-4111-8111-111111111111','AD','*','AD Duplicate A','https://www.ad.fr/','OFFER_HUB','AUTO_HIGH_CONFIDENCE','PROFESSIONAL','ACTIVE'),
+ ('bbbbbbbb-1111-4111-8111-111111111111','AD','*','AD Duplicate B','https://www.ad.fr/','OFFER_HUB','AUTO_HIGH_CONFIDENCE','PROFESSIONAL','ACTIVE');
+set local role service_role;
+do $dedup$
+declare j record;
+begin
+ perform public.promo_v7_ingest_cards('aaaaaaaa-1111-4111-8111-111111111111','https://www.ad.fr/promotion/duplicate','[{"text":"Forfait entretien à partir de 92€90, centres participants."}]');
+ perform public.promo_v7_ingest_cards('bbbbbbbb-1111-4111-8111-111111111111','https://www.ad.fr/promotion/duplicate','[{"text":"Forfait entretien à partir de 92€90, centres participants."}]');
+ select * into j from public.promo_v7_claim_shadow('promo-v7.3','duplicate-test');
+ if j.job_id is null then raise exception 'Missing deduplicated card';end if;
+ perform public.promo_v7_finish_shadow(j.job_id,'[]',null,null);
+ if exists(select 1 from public.promo_v7_claim_shadow('promo-v7.3','duplicate-test')) then raise exception 'Exact duplicate spent twice';end if;
+ perform public.promo_v7_ingest_cards('bbbbbbbb-1111-4111-8111-111111111111','https://www.ad.fr/promotion/different','[{"text":"Forfait entretien à partir de 92€90, centres participants."}]');
+ select * into j from public.promo_v7_claim_shadow('promo-v7.3','duplicate-test');
+ if j.job_id is null or j.source->>'url'<>'https://www.ad.fr/promotion/different' then raise exception 'Distinct proof suppressed';end if;
+ perform public.promo_v7_finish_shadow(j.job_id,'[]',null,null);
+end $dedup$;
+rollback;
