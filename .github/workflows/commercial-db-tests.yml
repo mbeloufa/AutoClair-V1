@@ -54,3 +54,9 @@ jobs:
 
       - name: Promo V7 release and account isolation
         run: psql -v ON_ERROR_STOP=1 -f test/sql/promo_v7_release_test.sql
+      - name: Apply proposed spend ceiling and flags contract
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/security/production_flags_readiness.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/security/production_spend_ceiling.sql
+      - name: Monetary ceiling contract
+        run: psql -v ON_ERROR_STOP=1 -f test/sql/production_spend_ceiling_test.sql

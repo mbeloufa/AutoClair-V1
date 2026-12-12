@@ -11,6 +11,7 @@ export async function requireCommercialBudget(
   admin: unknown,
   userId: string,
   feature: string,
+  requireMonetaryBudget = Deno.env.get('ROADMAP_REQUIRE_MONETARY_BUDGET') === 'true',
 ): Promise<void> {
   if (!admin || typeof (admin as {rpc?:unknown}).rpc !== "function") {
     throw new Error("COMMERCIAL_BUDGET_UNAVAILABLE");
@@ -23,7 +24,7 @@ export async function requireCommercialBudget(
       error:{message:string}|null;
     }>;
   };
-  const { data, error } = await client.rpc("commercial_try_feature", {
+  const { data, error } = await client.rpc(requireMonetaryBudget ? "commercial_try_funded_feature" : "commercial_try_feature", {
     p_user_id: userId,
     p_feature: feature,
     p_operation_key: crypto.randomUUID(),
@@ -31,7 +32,7 @@ export async function requireCommercialBudget(
   if (error) {
     throw new Error("COMMERCIAL_BUDGET_UNAVAILABLE");
   }
-  if (!data || data.allowed !== true) {
+  if (!data || data.allowed !== true || (requireMonetaryBudget && data.mode !== 'funded')) {
     throw new Error(
       data?.reason === "COMMERCIAL_DAILY_LIMIT"
         ? "COMMERCIAL_DAILY_LIMIT"

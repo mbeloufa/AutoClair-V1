@@ -3,7 +3,7 @@ import { requireCommercialBudget } from "../../supabase/functions/_shared/commer
 
 Deno.test("commercial budget refuses missing admin (fail closed)", async () => {
   await assertRejects(
-    () => requireCommercialBudget(null, "user-id", "legal"),
+    () => requireCommercialBudget(null, "user-id", "legal", false),
     Error, "COMMERCIAL_BUDGET_UNAVAILABLE",
   );
 });
@@ -12,7 +12,7 @@ Deno.test("commercial budget refuses unavailable SQL policy", async () => {
   await assertRejects(
     () => requireCommercialBudget({
       rpc: async () => ({ data: null, error: { message: "function missing" } }),
-    }, "user-id", "valuation"),
+    }, "user-id", "valuation", false),
     Error, "COMMERCIAL_BUDGET_UNAVAILABLE",
   );
 });
@@ -24,7 +24,7 @@ Deno.test("commercial budget refuses global user/feature cap", async () => {
         data: {allowed:false,reason:"COMMERCIAL_DAILY_LIMIT"},
         error:null,
       }),
-    }, "user-id", "tire_ai"),
+    }, "user-id", "tire_ai", false),
     Error, "COMMERCIAL_DAILY_LIMIT",
   );
 });
@@ -36,7 +36,7 @@ Deno.test("commercial budget refuses unconfigured feature", async () => {
         data: {allowed:false,reason:"FEATURE_NOT_CONFIGURED"},
         error:null,
       }),
-    }, "user-id", "unrecognized"),
+    }, "user-id", "unrecognized", false),
     Error, "COMMERCIAL_FEATURE_UNAVAILABLE",
   );
 });
@@ -60,4 +60,19 @@ Deno.test("commercial budget sends server generated idempotency key", async () =
   await requireCommercialBudget(admin,"uuid-of-authenticated-user","parking");
   assertEquals(calls,2);
   assertEquals(keys.size,2);
+});
+
+Deno.test("production monetary mode cannot fall back to legacy quotas", async () => {
+  const admin={rpc:async(name:string)=> {
+    assertEquals(name,"commercial_try_funded_feature");
+    return {data:{allowed:true,mode:"legacy"},error:null};
+  }};
+  await assertRejects(()=>requireCommercialBudget(admin,"user","document",true),Error,"COMMERCIAL_FEATURE_UNAVAILABLE");
+});
+Deno.test("funded authorization uses same service-role RPC and fails closed", async () => {
+  const admin={rpc:async(name:string)=> {
+    assertEquals(name,"commercial_try_funded_feature");
+    return {data:{allowed:true,mode:"funded"},error:null};
+  }};
+  await requireCommercialBudget(admin,"user","document",true);
 });
