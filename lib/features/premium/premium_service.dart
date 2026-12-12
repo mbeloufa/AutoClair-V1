@@ -115,6 +115,13 @@ class PremiumService {
       await _ensureConfigured(user.id);
       final customerInfo = await Purchases.getCustomerInfo();
       await _syncServerBestEffort();
+      // A restore or renewal may have changed balances during server sync.
+      try {
+        final refreshed = await _client.rpc('get_commercial_balances');
+        balances = refreshed is Map ? Map<String, dynamic>.from(refreshed) : const {};
+      } catch (_) {
+        balances = const {};
+      }
 
       final offerings = await Purchases.getOfferings();
       final current = offerings.current;
@@ -130,6 +137,8 @@ class PremiumService {
         // are protected by the production abuse budget.
         salesEnabled = flags is Map &&
             flags['sales_enabled'] == true &&
+            flags['billing_ingest_enabled'] == true &&
+            flags['billing_qa_approved'] == true &&
             flags['document_credits_enabled'] == true &&
             flags['vehicle360_credits_enabled'] == true &&
             flags['other_credits_enabled'] == true;
@@ -360,6 +369,8 @@ class PremiumService {
       final flags = await _client.rpc('get_commercial_flags');
       if (flags is! Map ||
           flags['sales_enabled'] != true ||
+          flags['billing_ingest_enabled'] != true ||
+          flags['billing_qa_approved'] != true ||
           flags['document_credits_enabled'] != true ||
           flags['vehicle360_credits_enabled'] != true ||
           flags['other_credits_enabled'] != true) {
