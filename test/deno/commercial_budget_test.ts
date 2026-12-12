@@ -56,8 +56,8 @@ Deno.test("commercial budget sends server generated idempotency key", async () =
       return { data: {allowed:true,mode:"metered"},error:null };
     },
   };
-  await requireCommercialBudget(admin,"uuid-of-authenticated-user","parking");
-  await requireCommercialBudget(admin,"uuid-of-authenticated-user","parking");
+  await requireCommercialBudget(admin,"uuid-of-authenticated-user","parking",false);
+  await requireCommercialBudget(admin,"uuid-of-authenticated-user","parking",false);
   assertEquals(calls,2);
   assertEquals(keys.size,2);
 });
