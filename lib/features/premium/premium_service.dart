@@ -64,6 +64,17 @@ class PremiumState {
   final bool salesEnabled;
 }
 
+/// First launch: the server ledger currently accepts Play Store production
+/// receipts only. iOS/web checkout must remain closed until separately qualified.
+bool commercialCheckoutAllowed(Object? flags, {required bool isWeb, required TargetPlatform platform}) =>
+    !isWeb && platform == TargetPlatform.android && flags is Map &&
+    flags['sales_enabled'] == true &&
+    flags['billing_ingest_enabled'] == true &&
+    flags['billing_qa_approved'] == true &&
+    flags['document_credits_enabled'] == true &&
+    flags['vehicle360_credits_enabled'] == true &&
+    flags['other_credits_enabled'] == true;
+
 class PremiumService {
   PremiumService({SupabaseClient? client})
     : _client = client ?? Supabase.instance.client;
@@ -135,13 +146,7 @@ class PremiumService {
         // Never sell a paid report when the backend would still use the
         // legacy unmetered consumption path, nor before costly endpoints
         // are protected by the production abuse budget.
-        salesEnabled = flags is Map &&
-            flags['sales_enabled'] == true &&
-            flags['billing_ingest_enabled'] == true &&
-            flags['billing_qa_approved'] == true &&
-            flags['document_credits_enabled'] == true &&
-            flags['vehicle360_credits_enabled'] == true &&
-            flags['other_credits_enabled'] == true;
+        salesEnabled = commercialCheckoutAllowed(flags, isWeb: kIsWeb, platform: defaultTargetPlatform);
         if (salesEnabled && current?.annual != null) {
           final configured = await _client
               .from('commercial_products')
@@ -367,15 +372,8 @@ class PremiumService {
   }) async {
     try {
       final flags = await _client.rpc('get_commercial_flags');
-      if (flags is! Map ||
-          flags['sales_enabled'] != true ||
-          flags['billing_ingest_enabled'] != true ||
-          flags['billing_qa_approved'] != true ||
-          flags['document_credits_enabled'] != true ||
-          flags['vehicle360_credits_enabled'] != true ||
-          flags['other_credits_enabled'] != true) {
-        return false;
-      }
+      if (!commercialCheckoutAllowed(flags, isWeb: kIsWeb, platform: defaultTargetPlatform) ||
+          _publicKey.isEmpty || _client.auth.currentUser == null) return false;
       final product = await _client
           .from('commercial_products')
           .select('store_product_id')

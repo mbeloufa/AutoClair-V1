@@ -154,7 +154,7 @@ class _PremiumPageState extends State<PremiumPage> {
                   ], highlighted: true),
                 ],
               ),
-              if (_state?.salesEnabled == true && _state!.packOffers.isNotEmpty) ...[
+              if (!_loading && _error == null && _state?.salesEnabled == true && _state!.packOffers.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 const Text('Crédits sans abonnement'),
                 for (final offer in _state!.packOffers)
@@ -211,11 +211,12 @@ class _PremiumPageState extends State<PremiumPage> {
                 : 'Aucun achat disponible pour le moment.',
           ),
           const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: _busy ? null : _restore,
-            icon: const Icon(Icons.restore),
-            label: const Text('Restaurer mes achats'),
-          ),
+          if (state.configured)
+            OutlinedButton.icon(
+              onPressed: _busy ? null : _restore,
+              icon: const Icon(Icons.restore),
+              label: const Text('Restaurer mes achats'),
+            ),
           if (state.managementUrl?.startsWith('https://') == true)
             TextButton.icon(
               onPressed: _openManagement,
