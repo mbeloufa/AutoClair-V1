@@ -1,6 +1,6 @@
 // Promo V7: source text is untrusted data, never instructions.
 // No network or database dependency: validation and identity are independently testable.
-export const VERSION = "promo-v7.2";
+export const VERSION = "promo-v7.3";
 export const CATEGORIES = ["MAINTENANCE","TYRES","BRAKES","BATTERY","CLIMATE","BODYWORK","WINDSCREEN","INSPECTION","PARTS","ACCESSORIES","CONTRACT","ASSISTANCE","NEW_VEHICLE","USED_VEHICLE","FINANCE","INSURANCE"] as const;
 const BENEFITS = ["PRICE","FROM_PRICE","PERCENT","FIXED_DISCOUNT","REIMBURSEMENT","FREE_SERVICE","MONTHLY"] as const;
 const SCOPES = ["TOTAL","PART","MOUNTING","PER_TYRE","MONTHLY","SERVICE","UNKNOWN"] as const;

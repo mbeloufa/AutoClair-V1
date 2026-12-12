@@ -15,7 +15,7 @@ capture() {
   adb shell ps -A > "$out/processes-final.txt" 2>&1
   adb logcat -d -b crash > "$out/crashes.txt" 2>&1
   adb logcat -d -b main -b system -b events -t 2000 > "$out/logcat-tail.txt" 2>&1
-  adb exec-out screencap -p > "$out/startup.png" 2>/dev/null
+  if [[ ! -s "$out/startup.png" ]]; then adb exec-out screencap -p > "$out/startup.png" 2>/dev/null; fi
   if [[ "$rc" != 0 ]]; then
     printf 'FAIL: stage=%s exit=%s\n' "$stage" "$rc" | tee "$out/result.txt" >&2
   fi
@@ -36,6 +36,7 @@ stage=start
 adb shell am start -W -n "$pkg/.MainActivity" | tee "$out/start.txt"
 grep -Eq '^Status: ok' "$out/start.txt"
 stage=foreground
+sleep 12
 # Poll boundedly for genuine foreground + live process; never treat am start
 # alone or a screenshot as proof of startup. Preserve every failed sample.
 confirmed=0

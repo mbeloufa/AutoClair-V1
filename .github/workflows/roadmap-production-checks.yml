@@ -1,0 +1,24 @@
+name: RoadMap Auto - production readiness checks
+on:
+  pull_request:
+    paths:
+      - 'scripts/**'
+      - 'docs/production/**'
+      - '.github/workflows/roadmap-production-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline-checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 scripts/test_android_smoke.py
+      - run: python3 scripts/test_roadmap_unit_economics.py
+      - run: python3 scripts/roadmap_unit_economics.py
+      - run: python3 scripts/production_gate.py --report
+      - name: Assert current evidence gate refuses release
+        run: |
+          if python3 scripts/production_gate.py; then exit 1; fi
